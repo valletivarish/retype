@@ -24,9 +24,9 @@ const asset = url => {
   const [, name, ext = 'html'] = url.split('?')[0].match(/^\/((?:img\/)?[a-z0-9-]*)(?:\.(html|css|js|webp))?$/) || [];
   return name === undefined ? null : { file: new URL(`./${name || 'index'}.${ext}`, import.meta.url), type: TYPES[ext] };
 };
-// Hosted mode (Cloud Run sets K_SERVICE): listen on all interfaces, take tokens from the metadata server,
+// Hosted mode (Cloud Run sets K_SERVICE, Railway sets RAILWAY_ENVIRONMENT, anywhere else: HOSTED=1): listen on all interfaces, take tokens from the metadata server,
 // answer only the origins in ALLOW_ORIGIN, and cap how many model calls one address can make.
-const HOSTED = !!process.env.K_SERVICE;
+const HOSTED = !!(process.env.K_SERVICE || process.env.RAILWAY_ENVIRONMENT || process.env.HOSTED);
 const ORIGINS = list('ALLOW_ORIGIN', '');
 const RATE = { max: Number(process.env.RATE_MAX || 40), windowMs: 10 * 60e3, hits: new Map() };
 
