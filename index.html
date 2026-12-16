@@ -357,7 +357,8 @@ async function readText() {
 function renderBoxes() {
   const print = $('print');
   print.querySelectorAll('.box').forEach(b => b.remove());
-  if (S.view !== 'edit') return;
+  // After a replace the boxes stay, as a highlight only: above the result and the slider, letting drags through.
+  print.classList.toggle('viewing', S.view !== 'edit');
   S.lines.forEach((l, i) => {
     const b = document.createElement('button');
     b.className = 'box'; b.dataset.i = i;
@@ -365,7 +366,7 @@ function renderBoxes() {
     b.innerHTML = '<span class="fix"></span><span class="tip"></span>';
     b.onclick = () => select(i, true);
     b.onmouseenter = () => hot(i, true); b.onmouseleave = () => hot(i, false);
-    print.insertBefore(b, $('before'));
+    print.insertBefore(b, S.view === 'edit' ? $('before') : $('loader'));
     paintBox(i);
   });
 }

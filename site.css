@@ -539,3 +539,7 @@ body.over .dropzone { display: grid; }
   background: #0C110E; color: #CDF564; font: 500 12px/1.8 "Geist", system-ui, sans-serif; padding: 0 8px; border-radius: 6px; }
 .box.sel:not(.changed) .tip { display: block; }
 @media (prefers-reduced-motion: reduce) { .box.ping { animation: none; } }
+.print.viewing .box { pointer-events: none; }
+.print.viewing .box:not(.sel):not(.hot) { opacity: 0; }
+.print.viewing .box.sel, .print.viewing .box.hot { background: transparent; }
+.print.viewing .box .fix { display: none; }

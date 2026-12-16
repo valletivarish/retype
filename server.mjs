@@ -214,18 +214,24 @@ const widthHint = e => {
   return kept.size ? ` Only the other words change: ${[...kept].map(w => JSON.stringify(w)).join(', ')} must stay exactly where ${kept.size > 1 ? 'they are' : 'it is'} in the original, pixel for pixel.` : '';
 };
 
+// Unusual case inside a word (DiLL, iPhone, McKAY) gets spelled letter by letter: left alone the models
+// "correct" it to ordinary case, and the checker used to wave that through as a style difference.
+const spell = t => !t || !t.split(/\s+/).some(w => /[a-z]/.test(w) && /[A-Z]/.test(w.slice(1))) ? ''
+  : ` (letter by letter: ${[...t].filter(c => c.trim()).map(c => /[A-Z]/.test(c) ? `capital ${c}` : /[a-z]/.test(c) ? `small ${c}` : c).join(', ')})`;
+const CASE_ISSUE = /\b(case|capital|capitali[sz]ed|upper ?case|lower ?case)\b/i;
+
 function prompt(edits, problems) {
   const lines = edits.map((e, i) => {
     const [x, y, w, h] = e.box.map(v => Math.round(v * 1000));
     const where = `(region: x ${x}-${x + w}, y ${y}-${y + h}, on a 0-1000 scale)`;
     return e.new
-      ? `${i + 1}. Replace the text ${JSON.stringify(e.old)} with ${JSON.stringify(e.new)} ${where}.${widthHint(e)}`
+      ? `${i + 1}. Replace the text ${JSON.stringify(e.old)} with ${JSON.stringify(e.new)}${spell(e.new)} ${where}.${widthHint(e)}`
       : `${i + 1}. Remove the text ${JSON.stringify(e.old)} ${where} and fill the gap with the surrounding background.`;
   });
   return [
     'Edit this image by changing text, exactly as listed:',
     ...lines,
-    'Spell each new text exactly as given, character for character, including case, digits, accents and punctuation.',
+    'Spell each new text exactly as given, character for character, including upper and lower case of every letter, digits, accents and punctuation. Do not normalise unusual capitalisation.',
     'Match the original lettering exactly: same font or handwriting style, stroke texture, size, weight, colour, letter spacing, alignment, rotation, perspective, lighting and background texture.',
     'Keep the letters the same height and spacing as the text they replace. Never enlarge, shrink or stretch the new text to fill the space; a shorter text simply takes less room, placed the way the original was aligned.',
     'Change nothing else: keep every other pixel, all other text, and the image size and framing identical.',
@@ -238,10 +244,10 @@ function prompt(edits, problems) {
 async function refine(original, draft, edits, problems = []) {
   const text = [
     'The first image is the original photo. The second image is the same photo after these text changes:',
-    ...edits.map((e, i) => `${i + 1}. ${JSON.stringify(e.old)} became ${e.new ? JSON.stringify(e.new) : 'nothing (removed)'}.${widthHint(e)}`),
+    ...edits.map((e, i) => `${i + 1}. ${JSON.stringify(e.old)} became ${e.new ? JSON.stringify(e.new) + spell(e.new) : 'nothing (removed)'}.${widthHint(e)}`),
     'Compare the changed text in the second image with the text it replaced in the first image, then output a corrected version of the second image.',
     'In it the new text is lettered exactly like the original text was: same typeface or handwriting, letter height, stroke weight, letter spacing, colour, relief and shadow depth, texture, sharpness, baseline, rotation and perspective. Measure the letter height, letter width and the gaps between letters against the first image and make them equal; the new text must not be stretched or spaced out to fill the space the old text had.',
-    'Keep the new spelling exactly as listed, character for character.',
+    'Keep the new spelling exactly as listed, character for character, with every letter in the same upper or lower case as listed, even where that capitalisation looks unusual.',
     ...(problems.length ? [`A checker compared the two images and found these faults in the second one, so fix them: ${problems.map(p => `${JSON.stringify(p.text)}: ${p.issue}`).join('; ')}.`] : []),
     'Everything outside the changed text must be identical to the first image, with the same size and framing.',
   ].join('\n');
@@ -255,12 +261,12 @@ async function verify(original, edited, edits) {
   const parts = await hedged(OCR_MODELS, [original, edited],
     'The first image is the original and the second is an edited copy in which some text was changed. For each edit below, ' +
     'look at that region in both images and report:\n' +
-    '- text_ok: the edited image shows the new text spelled exactly as given, character for character (for a removal: the old text is gone and the gap is cleanly filled).\n' +
+    '- text_ok: the edited image shows the new text spelled exactly as given, character for character, with every letter in the right upper or lower case: a single letter in the wrong case fails text_ok (for a removal: the old text is gone and the gap is cleanly filled).\n' +
     '- style_ok: the new lettering matches the text it replaced in the original: same font or handwriting, weight, letter height, letter spacing, slant, colour, relief, sharpness/blur and print texture. Fail it only for a difference a careful viewer comparing both images would notice.\n' +
     '- issue: a short description of what is wrong, or an empty string.\n' +
-    '- match: an integer 0-100 for how closely the new lettering resembles the lettering it replaced, judged as a forensic examiner would: 100 means indistinguishable from the original in typeface, letter height, weight, spacing, colour, texture and sharpness; 90 means differences only visible when zoomed in; 70 means noticeable on a careful look; below 50 means obviously edited. Wrong spelling caps it at 30.\n' +
+    '- match: an integer 0-100 for how closely the new lettering resembles the lettering it replaced, judged as a forensic examiner would: 100 means indistinguishable from the original in typeface, letter height, weight, spacing, colour, texture and sharpness; 90 means differences only visible when zoomed in; 70 means noticeable on a careful look; below 50 means obviously edited. Wrong spelling or wrong letter case caps it at 30.\n' +
     'Answer with only a JSON array of objects {"index": int, "text_ok": bool, "style_ok": bool, "issue": string, "match": int}, one per edit.\n' +
-    edits.map((e, i) => `Edit ${i}: ${JSON.stringify(e.old)} → ${e.new ? JSON.stringify(e.new) : '(removed)'} at box [x,y,w,h] ${JSON.stringify(e.box.map(v => Math.round(v * 1000)))} on a 0-1000 scale.`).join('\n'),
+    edits.map((e, i) => `Edit ${i}: ${JSON.stringify(e.old)} → ${e.new ? JSON.stringify(e.new) + spell(e.new) : '(removed)'} at box [x,y,w,h] ${JSON.stringify(e.box.map(v => Math.round(v * 1000)))} on a 0-1000 scale.`).join('\n'),
     {
       temperature: 0,
       responseMimeType: 'application/json',
@@ -281,7 +287,8 @@ async function verify(original, edited, edits) {
   const scores = edits.map((e, i) => { const m = Number(row(i)?.match); return { text: e.new || `(remove ${e.old})`, match: Number.isFinite(m) ? Math.min(100, Math.max(0, Math.round(m))) : null }; });
   const problems = edits.map((e, i) => {
     const r = row(i);
-    const textOk = flag(r, 'text_ok', 'textOk', 'text'), styleOk = flag(r, 'style_ok', 'styleOk', 'style');
+    // A case fault is a spelling fault even when the checker filed it under style: it needs a redraw, not a touch-up.
+    const textOk = flag(r, 'text_ok', 'textOk', 'text') && !(e.new && CASE_ISSUE.test(String(r?.issue || ''))), styleOk = flag(r, 'style_ok', 'styleOk', 'style');
     // A pass with a low match score still gets the correcting pass once more: "ok" at 70 is not good enough.
     if (textOk && styleOk && scores[i].match != null && scores[i].match < LOW_MATCH) return { text: e.new || `(remove ${e.old})`, wrongText: false, issue: String(r?.issue || 'the lettering does not fully match the original; compare letter shapes, weight, spacing and texture') };
     return textOk && styleOk ? null : { text: e.new || `(remove ${e.old})`, wrongText: !textOk, issue: String(r?.issue || (textOk ? 'style differs' : 'text is wrong')) };
