@@ -152,7 +152,7 @@ kbd { font: inherit; font-size: 12px; opacity: .75; }
 /* ---------- sections ---------- */
 .kinds { margin-top: clamp(64px, 8vw, 104px); text-align: center; color: var(--ink); }
 .kinds p { margin: 0 0 20px; font-size: 18px; font-weight: 500; letter-spacing: -0.015em; }
-.kinds ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px clamp(24px, 4vw, 56px); }
+.kinds ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px clamp(18px, 2.2vw, 32px); }
 .kinds p { color: var(--ink); font-size: 15px; font-weight: 500; }
 .kinds li { font-size: clamp(18px, 1.9vw, 24px); font-weight: 600; letter-spacing: -0.02em; color: color-mix(in srgb, var(--ink) 55%, transparent); }
 section.block { padding: clamp(64px, 9vw, 120px) 0 0; }
