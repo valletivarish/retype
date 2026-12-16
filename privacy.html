@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy: Retype</title>
+<meta name="description" content="What Retype does with your photos and the text you type, what is logged, and which services see your data.">
+<meta property="og:title" content="Privacy policy: Retype">
+<meta property="og:description" content="What Retype does with your photos and the text you type, what is logged, and which services see your data.">
+<meta name="theme-color" content="#0A0D0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%230A0D0B'/%3E%3Ctext x='16' y='23' font-family='system-ui' font-weight='700' font-size='20' fill='%23CDF564' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar" id="bar">
+  <a class="mark" href="/" aria-label="Retype, home"><s>Re</s>type</a>
+  <nav aria-label="Pages"><a href="/examples">Examples</a><a href="/how">How it works</a><a href="/uses">Use cases</a><a href="/faq">Questions</a></nav>
+  <div class="acts">
+    <a class="btn primary" href="/">Open a photo</a>
+  </div>
+</header>
+<main id="main">
+  <div class="hero page" id="top">
+    <div class="wrap">
+      <h1 class="rise" style="--i:1">Privacy policy</h1>
+      <p class="lede rise" style="--i:2">Retype has no accounts, sets no cookies, runs no analytics and keeps no copy of your photos. This page explains what does happen to your data.</p>
+      <nav class="mnav" aria-label="Pages"><a href="/examples">Examples</a><a href="/how">How it works</a><a href="/uses">Use cases</a><a href="/faq">Questions</a></nav>
+    </div>
+  </div>
+
+  <section class="block" style="padding-top:0">
+    <div class="wrap"><article class="card legal">
+      <p class="upd mono">Last updated 16 December 2026</p>
+
+      <h2>Your photos and text</h2>
+      <p>A photo you open stays in your browser until you ask Retype to read its text or replace a line. Then the photo is sent to our server. For a replacement, only the area around the lines you changed is sent, along with a small preview of the whole photo and the text you typed. The server passes these to Google's Gemini models and sends the result straight back to your browser.</p>
+      <p>Our server does not save photos, results or the text you type to disk or to a database. The result lives in your open browser tab and is gone when you close it, unless you download it.</p>
+      <h2>Google</h2>
+      <p>Reading the text and redrawing it is done by Google's Gemini models, so Google processes your photo and text under its own terms and privacy policy: the <a href="https://cloud.google.com/terms">Google Cloud terms</a> or the <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>, depending on how the service is set up, and the <a href="https://policies.google.com/privacy">Google privacy policy</a>. Images drawn by Google's image models carry an invisible SynthID watermark.</p>
+      <p>The page also loads its fonts from Google Fonts, so Google sees your IP address when the page opens.</p>
+      <h2>What is logged</h2>
+      <ul>
+        <li>Our server logs which model handled a request, how long it took, and the checker's notes on an edit. Those notes can quote the new text you typed.</li>
+        <li>To stop one address from using up the service, the server holds your IP address in memory for up to 10 minutes, then drops it.</li>
+        <li>Our hosting providers, Google Cloud Run for the server and Vercel for the pages, keep standard request logs such as IP address, time and the address requested.</li>
+      </ul>
+      <h2>Downloads</h2>
+      <p>A downloaded result says in its file metadata that it was edited with Retype using AI. Nothing about you is added to the file.</p>
+      <h2>Your choices</h2>
+      <p>Do not open photos that show personal information you would not want sent to Google. Nothing is sent until you ask for the text to be read.</p>
+      <h2>Changes and contact</h2>
+      <p>If this policy changes, the date at the top changes with it. Questions can go to the project's <a href="https://github.com/valletivarish/retype/issues">GitHub issues page</a>. That page is public, so do not post personal information there.</p>
+    </article></div>
+  </section>
+</main>
+<footer class="end">
+  <div class="wrap">
+    <div class="end-cta">
+      <div><h2>Open a photo and retype a line</h2><p>Drop it anywhere on the home page, or paste it from the clipboard.</p></div>
+      <a class="go-pair" href="/"><span class="btn lime lg">Open a photo</span><span class="circ" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+    </div>
+    <div class="end-cols">
+      <div><a class="mark" href="/"><s>Re</s>type</a><p>Edit the text inside a photo and leave the rest of it alone. Every demo photo on this site was generated for it, then edited with Retype itself.</p></div>
+      <div><h3>Product</h3><ul><li><a href="/examples">Examples</a></li><li><a href="/how">How it works</a></li><li><a href="/uses">Use cases</a></li></ul></div>
+      <div><h3>More</h3><ul><li><a href="/faq">Questions</a></li><li><a href="/faq#responsible">Responsible use</a></li><li><a href="https://github.com/valletivarish/retype">Source on GitHub</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li></ul></div>
+    </div>
+  </div>
+  <div class="giant" aria-hidden="true"><s>Re</s>type</div>
+</footer>
+<script src="/site.js"></script>
+</body>
+</html>
