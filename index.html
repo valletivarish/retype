@@ -613,7 +613,9 @@
 const $ = id => document.getElementById(id);
 const S = { original: null, W: 0, H: 0, lines: [], direct: null, fusion: null, view: 'edit', model: null, zoom: 1, busy: false, sel: -1 };
 
-S.ready = fetch('/api/config').then(r => r.json()).then(c => {
+// Local runs talk to the server that served the page; the hosted page talks to the Cloud Run service.
+const API = ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://retype-api-1045324000682.asia-south1.run.app';
+S.ready = fetch(API + '/api/config').then(r => r.json()).then(c => {
   S.model = c.model;
   $('mode').textContent = c.model ? '' : 'Offline mode: printed text only, simple repaint';
   $('mode').hidden = !!c.model;
@@ -671,7 +673,7 @@ async function readText() {
   await S.ready;
   try {
     if (S.model) {
-      const res = await fetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: S.original }) });
+      const res = await fetch(API + '/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: S.original }) });
       const rows = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(rows.error || `HTTP ${res.status}`);
       S.lines = rows.map(r => ({ text: r.text, edit: r.text, box: r.box }));
@@ -882,7 +884,7 @@ async function serverEdit(groups) {
     cctx.imageSmoothingQuality = 'high';
     cctx.drawImage(orig, g.x, g.y, g.w, g.h, 0, 0, crop.width, crop.height);
     const local = g.edits.map(e => ({ old: e.old, new: e.new, box: [(e.box[0] * S.W - g.x) / g.w, (e.box[1] * S.H - g.y) / g.h, e.box[2] * S.W / g.w, e.box[3] * S.H / g.h].map(v => Math.min(1, Math.max(0, v))) }));
-    const res = await fetch('/api/edit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: crop.toDataURL('image/png'), edits: local }) });
+    const res = await fetch(API + '/api/edit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: crop.toDataURL('image/png'), edits: local }) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
     return { g, j, img: await loadImg(j.image) };

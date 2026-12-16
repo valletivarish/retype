@@ -34,3 +34,8 @@ node test.mjs
 Runs API edge-case checks against a running server.
 
 Do not use edited receipts, bills or documents as if they were genuine.
+
+## Hosted
+
+- Page: https://retype-lilac.vercel.app (static, deployed with `vercel deploy --prod`).
+- API: Cloud Run service `retype-api` in `asia-south1`, built from the `Dockerfile`. It scales to zero, answers only the origins listed in `ALLOW_ORIGIN`, and limits each address to `RATE_MAX` model calls per 10 minutes (default 40).

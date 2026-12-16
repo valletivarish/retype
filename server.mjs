@@ -18,13 +18,28 @@ const gcloud = args => { try { return execFileSync('gcloud', args, { encoding: '
 const PROJECT = KEY ? '' : (process.env.GOOGLE_CLOUD_PROJECT || gcloud(['config', 'get-value', 'project']));
 const BACKEND = KEY ? 'AI Studio' : PROJECT ? `Vertex AI (${PROJECT}, ${LOCATION})` : null;
 const page = new URL('./index.html', import.meta.url);
+// Hosted mode (Cloud Run sets K_SERVICE): listen on all interfaces, take tokens from the metadata server,
+// answer only the origins in ALLOW_ORIGIN, and cap how many model calls one address can make.
+const HOSTED = !!process.env.K_SERVICE;
+const ORIGINS = list('ALLOW_ORIGIN', '');
+const RATE = { max: Number(process.env.RATE_MAX || 40), windowMs: 10 * 60e3, hits: new Map() };
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// ponytail: shells out to gcloud for a token, cached 45 min; swap for google-auth-library if this runs off a dev box.
+// Local: shells out to gcloud for a token, cached 45 min. Hosted: the metadata server (see metadataToken).
 let token = { value: '', until: 0 };
+async function metadataToken() {
+  const res = await fetch('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token', { headers: { 'Metadata-Flavor': 'Google' } });
+  const j = await res.json();
+  token = { value: j.access_token, until: Date.now() + Math.max(60, j.expires_in - 300) * 1e3 };
+}
 function vertexToken(force) {
+  if (HOSTED) { // refreshed in the background; a forced refresh lands before the caller's next retry
+    if (force || Date.now() > token.until) metadataToken().catch(e => console.error('token refresh failed:', e.message));
+    if (!token.value) throw fail(503, 'Service is starting, try again in a moment');
+    return token.value;
+  }
   if (force || Date.now() > token.until) token = { value: gcloud(['auth', 'application-default', 'print-access-token']), until: Date.now() + 45 * 60e3 };
   if (!token.value) throw fail(500, 'No gcloud credentials: run `gcloud auth application-default login`');
   return token.value;
@@ -263,15 +278,32 @@ function readBody(req, limit = 40 * 1024 * 1024) {
 
 const validBox = b => Array.isArray(b) && b.length === 4 && b.every(v => Number.isFinite(v) && v >= 0 && v <= 1) && b[2] > 0 && b[3] > 0;
 
+if (HOSTED && !KEY) await metadataToken().catch(e => console.error('no metadata token:', e.message));
+
 http.createServer(async (req, res) => {
   const send = (status, body, type = 'application/json') => {
     if (res.headersSent) return;
     res.writeHead(status, { 'Content-Type': type });
     res.end(type === 'application/json' ? JSON.stringify(body) : body);
   };
+  const origin = req.headers.origin;
+  if (origin && ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Max-Age', '86400');
+  }
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   try {
+    if (HOSTED && req.method === 'POST') {
+      if (origin && !ORIGINS.includes(origin)) throw fail(403, 'Origin not allowed');
+      // ponytail: in-memory per-instance counter keyed on the forwarded address; move to a shared store if this scales out.
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim(), now = Date.now();
+      const recent = (RATE.hits.get(ip) || []).filter(t => now - t < RATE.windowMs);
+      if (recent.length >= RATE.max) throw fail(429, 'Too many requests from this address, try again in a few minutes');
+      recent.push(now); RATE.hits.set(ip, recent);
+      if (RATE.hits.size > 5000) RATE.hits.clear();
+    }
     if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) return send(200, await readFile(page), 'text/html; charset=utf-8');
-    if (req.method === 'GET' && req.url === '/api/config') return send(200, { model: BACKEND ? IMAGE_MODELS[0] : null, backend: BACKEND });
+    if (req.method === 'GET' && req.url === '/api/config') return send(200, { model: BACKEND ? IMAGE_MODELS[0] : null, backend: HOSTED ? 'hosted' : BACKEND });
     if (req.method === 'POST' && (req.url === '/api/ocr' || req.url === '/api/edit')) {
       if (!BACKEND) return send(400, { error: 'No Gemini backend: set GEMINI_API_KEY or a gcloud project' });
       let body;
@@ -289,4 +321,4 @@ http.createServer(async (req, res) => {
   } catch (e) {
     send(e.status || 500, { error: e.message });
   }
-}).listen(PORT, '127.0.0.1', () => console.log(`Retype on http://127.0.0.1:${PORT}  (${BACKEND ? `${IMAGE_MODELS[0]} via ${BACKEND}` : 'no Gemini backend: local fallback mode'})`));
+}).listen(PORT, HOSTED ? '0.0.0.0' : '127.0.0.1', () => console.log(`Retype on http://127.0.0.1:${PORT}  (${BACKEND ? `${IMAGE_MODELS[0]} via ${BACKEND}` : 'no Gemini backend: local fallback mode'})`));
