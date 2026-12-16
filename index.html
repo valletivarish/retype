@@ -929,7 +929,7 @@ function markEdited(url) {
     return out;
   };
   const at = 8 + 8 + new DataView(png.buffer).getUint32(8) + 4; // signature, then IHDR's length, type, data and CRC
-  const parts = [png.slice(0, at), chunk('Software', 'Retype'), chunk('Description', 'Edited with Retype: text in this image was changed using AI. Not an original photo or document.'), png.slice(at)];
+  const parts = [png.slice(0, at), chunk('Software', 'Retype'), chunk('Description', 'Edited with Retype: text in this image was changed using AI.'), png.slice(at)];
   const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   parts.reduce((o, p) => (all.set(p, o), o + p.length), 0);
   let bin = ''; for (let i = 0; i < all.length; i += 32768) bin += String.fromCharCode(...all.subarray(i, i + 32768));
