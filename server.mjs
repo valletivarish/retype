@@ -111,7 +111,9 @@ async function generate(models, image, text, generationConfig, timeoutMs = 120e3
         const cand = json.candidates?.[0];
         if (cand?.content?.parts?.length) return cand.content.parts;
         const reason = cand?.finishReason || json.promptFeedback?.blockReason || 'unknown';
-        if (/SAFETY|PROHIBITED|BLOCK|RECITATION|SPII/i.test(reason)) throw fail(422, `Blocked by the model's content filter (${reason})`);
+        // Recitation ("looks like an existing picture") is a per-model, per-run check, not a policy block: try the next model.
+        if (/RECITATION|IMAGE_OTHER/i.test(reason)) { last = fail(422, `Every image model declined this edit as too close to an existing picture (${reason}). Try again, or change the text slightly`); console.log(`${model}: ${reason}, next model`); break; }
+        if (/SAFETY|PROHIBITED|BLOCK|SPII/i.test(reason)) throw fail(422, `Blocked by the model's content filter (${reason})`);
         last = fail(502, `${model}: empty response (${reason})`);
         continue;
       }
@@ -307,7 +309,10 @@ async function edit(image, edits, onStage = () => {}) {
     // back through the correcting pass with the checker's notes, on the image we already have.
     if (!prev || problems.some(p => p.wrongText)) {
       onStage('draw', attempt);
-      const img = (await generate(IMAGE_MODELS, image, prompt(edits, problems), { responseModalities: ['IMAGE'] })).find(p => p.inlineData)?.inlineData;
+      let parts;
+      try { parts = await generate(IMAGE_MODELS, image, prompt(edits, problems), { responseModalities: ['IMAGE'] }); }
+      catch (e) { if (best) break; throw e; } // a later redraw that every model declines still leaves the earlier attempt
+      const img = parts.find(p => p.inlineData)?.inlineData;
       if (!img) { if (attempt === MAX_ATTEMPTS && !best) throw fail(502, 'No image returned'); continue; }
       out = `data:${img.mimeType || 'image/png'};base64,${img.data}`;
     }
