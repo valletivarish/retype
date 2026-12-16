@@ -436,8 +436,7 @@ function renderList() {
   S.lines.forEach((l, i) => {
     const row = document.createElement('div');
     row.className = 'row'; row.dataset.i = i;
-    row.innerHTML = `<div class="was"></div><input type="text" autocomplete="off" spellcheck="false">
-      <div class="tools"><span class="note"></span><button class="btn quiet push" data-act="undo">Undo</button><button class="btn quiet" data-act="remove">Remove text</button></div>`;
+    row.innerHTML = `<div class="was"></div><div class="field"><input type="text" autocomplete="off" spellcheck="false"><span class="acts"><button type="button" class="ico" data-act="undo" title="Undo" aria-label="Undo"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 6h7a3.5 3.5 0 0 1 0 7H6M3 6l3-3M3 6l3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="ico" data-act="remove" title="Remove this text" aria-label="Remove this text"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></span></div><div class="note"></div>`;
     row.querySelector('.was').textContent = l.text;
     const inp = row.querySelector('input');
     inp.value = l.edit; inp.setAttribute('aria-label', `Replacement for "${l.text}"`);
@@ -449,10 +448,9 @@ function renderList() {
       let next = row.nextElementSibling; while (next && next.hidden) next = next.nextElementSibling;
       next?.querySelector('input').focus();
     };
-    row.querySelector('.tools').onclick = e => {
-      const act = e.target.dataset.act; if (!act) return;
-      l.edit = act === 'undo' ? l.text : ''; inp.value = l.edit; paintRow(i);
-      if (act === 'undo') inp.focus();
+    row.querySelector('.field').onclick = e => {
+      const act = e.target.closest('[data-act]')?.dataset.act; if (!act) return;
+      l.edit = act === 'undo' ? l.text : ''; inp.value = l.edit; paintRow(i); inp.focus();
     };
     row.onmouseenter = () => hot(i, true); row.onmouseleave = () => hot(i, false);
     list.appendChild(row);
@@ -466,7 +464,7 @@ function paintRow(i, quiet) {
   const isChanged = l.edit !== l.text, removed = isChanged && !l.edit;
   row.classList.toggle('changed', isChanged);
   row.classList.toggle('sel', S.sel === i);
-  row.querySelector('input').placeholder = 'Removed. Type here to replace it instead.';
+  row.querySelector('input').placeholder = 'Removed. Type to replace it.';
   row.querySelector('[data-act=undo]').hidden = !isChanged;
   row.querySelector('[data-act=remove]').hidden = removed;
   const ratio = l.edit.length / Math.max(1, l.text.length);
@@ -736,11 +734,15 @@ async function replaceText() {
     } else items.push(['warn', 'The model reframed the photo, so your original pixels could not be restored around the new text.']);
     // Match score: the checking model's estimate of how original each edit looks; the weakest line sets the headline.
     const low = scores.length ? Math.min(...scores.map(s => s.match)) : null;
-    const meter = low == null ? '' : `<div class="match"><div class="match-top"><span>Match to the original</span><b class="mono">${low}<small> / 100</small></b></div>
-      <div class="meter" role="img" aria-label="Match to the original: ${low} out of 100"><i style="width:${low}%"></i></div>
-      ${scores.length > 1 ? `<ul class="per">${scores.map(s => `<li><span>${esc(s.text)}</span><b class="mono">${s.match}</b></li>`).join('')}</ul>` : ''}
-      <p>${low >= 90 ? 'Differences should only show when zoomed in.' : low >= 70 ? 'A careful look may spot the edit.' : 'The edit is likely to be noticed. Try running it again.'} Estimated by the checking model, not a measurement.</p></div>`;
-    $('report').innerHTML = `<h3>${plural(edits.length, 'line')} replaced in ${Math.round((Date.now() - t0) / 1000)} s</h3>${meter}<ul>${items.map(([k, t]) => `<li class="${k === 'warn' ? 'warn' : ''}">${esc(t)}</li>`).join('')}</ul>`;
+    const tone = low == null ? '' : low >= 90 ? 'good' : low >= 70 ? 'fair' : 'poor';
+    const meter = low == null ? '' : `<div class="match ${tone}">
+      <div class="ring" style="--p:${low}" role="img" aria-label="Match to the original: ${low} out of 100"><b class="mono">${low}</b></div>
+      <div><span class="chip">${{ good: 'Looks original', fair: 'Close match', poor: 'Likely to be noticed' }[tone]}</span>
+      <p>${tone === 'good' ? 'Differences should only show when zoomed in.' : tone === 'fair' ? 'A careful look may spot the edit.' : 'Run it again, or shorten the new text.'}</p></div></div>
+      ${scores.length > 1 ? `<ul class="per">${scores.map(s => `<li><span>${esc(s.text)}</span><b class="mono">${s.match}</b></li>`).join('')}</ul>` : ''}`;
+    $('report').innerHTML = `<div class="report-head"><h3>${plural(edits.length, 'line')} replaced</h3><span class="mono">${Math.round((Date.now() - t0) / 1000)} s</span></div>${meter}<ul class="checks">${items.map(([k, t]) => `<li class="${k === 'warn' ? 'warn' : ''}">${esc(t)}</li>`).join('')}</ul>
+      <div class="report-foot"><small>Match is estimated by the checking model, not measured.</small>${low != null && low < 80 ? '<button type="button" class="btn again">Run it again</button>' : ''}</div>`;
+    $('report').querySelector('.again')?.addEventListener('click', replaceText);
     $('report').hidden = false; $('rows').scrollTop = 0;
     const setX = x => { $('print').style.setProperty('--x', x + '%'); $('slider').value = x; };
     setX(motionOK ? 100 : 50);
