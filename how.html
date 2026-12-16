@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Retype works</title>
+<meta name="description" content="Read, retype, redraw twice, check and restore: the five steps between your photo and an edit where only the words changed.">
+<meta property="og:title" content="How Retype works">
+<meta property="og:description" content="Read, retype, redraw twice, check and restore: the five steps between your photo and an edit where only the words changed.">
+<meta name="theme-color" content="#0A0D0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%230A0D0B'/%3E%3Ctext x='16' y='23' font-family='system-ui' font-weight='700' font-size='20' fill='%23CDF564' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar" id="bar">
+  <a class="mark" href="/" aria-label="Retype, home"><s>Re</s>type</a>
+  <nav aria-label="Pages"><a href="/examples">Examples</a><a href="/how" aria-current="page">How it works</a><a href="/uses">Use cases</a><a href="/faq">Questions</a></nav>
+  <div class="acts">
+    <a class="btn primary" href="/">Open a photo</a>
+  </div>
+</header>
+<main id="main">
+  <div class="hero page" id="top">
+    <div class="wrap">
+      <span class="eyebrow rise">How it works</span>
+      <h1 class="rise" style="--i:1">Five steps, and you only do one of them</h1>
+      <p class="lede rise" style="--i:2">A photo goes in, the words become a list you can type into, and the picture comes back with only those words changed. This is what happens in between.</p>
+      <nav class="mnav" aria-label="Pages"><a href="/examples">Examples</a><a href="/how" aria-current="page">How it works</a><a href="/uses">Use cases</a><a href="/faq">Questions</a></nav>
+    </div>
+  </div>
+
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="card split"><div><span class="n mono">Step 1 of 5</span><h2>Read every line</h2><p>A vision model looks for text of any kind: print, handwriting, brush lettering, neon, text that is rotated or curved. It returns each line with a tight box around it.</p><p>On the bakery sign it found eight lines, including the shop window behind the board.</p></div><div class="shot" data-boxes="all" role="img" aria-label="The bakery sign with a box around every line of text"></div></div>
+      <div class="card split flip"><div><span class="n mono">Step 2 of 5</span><h2>You retype</h2><p>The lines appear as a list of fields next to the photo. Change the ones you want. Clear a field and that text is erased from the picture instead.</p><p>In a long document you can search the list, and nothing is sent anywhere until you press Replace.</p></div><div class="shot type" aria-hidden="true"><s>BREAD</s><div>BAGELS</div></div></div>
+      <div class="card split"><div><span class="n mono">Step 3 of 5</span><h2>Redraw, twice</h2><p>An image model draws the new words in the lettering that was there. Its first draft spells correctly but tends to drift in letter size, weight and spacing, and to nudge neighbouring words.</p><p>So a second pass puts the draft next to your original and redraws the new words to match. Words you did not change are told to stay exactly where they were.</p></div><div class="shot paint" data-boxes="hit" role="img" aria-label="The same sign with only the edited line highlighted"></div></div>
+      <div class="card split flip"><div><span class="n mono">Step 4 of 5</span><h2>Check against the original</h2><p>A separate model compares each edit with your photo: is the new text spelled exactly as typed, and does the lettering match what it replaced?</p><p>A wrong letter sends the edit back, with a note saying what was wrong, up to three times. Anything still in doubt is listed in the report.</p></div><ul class="checks"><li>Spelling and lettering checked against the original.</li><li>Ink and background colour matched to the original.</li><li>82.6% of the photo is pixel-for-pixel untouched.</li></ul></div>
+      <div class="card split"><div><span class="n mono">Step 5 of 5</span><h2>Restore your pixels</h2><p>Image models repaint the whole frame, softening grain and shifting colours slightly. Retype keeps only the pixels that really changed around each edit and lays your original back over everything else.</p><p>The new ink is then locked to the colour measured from the old text.</p></div><div class="shot after" role="img" aria-label="The finished sign reading fresh bagels"><span class="lab">Result</span></div></div>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">Measured</span><h2>What those steps buy</h2><p class="sub">Numbers from the edits shown on the examples page.</p></div>
+      <ul class="facts">
+        <li class="card"><b>97.0%</b><span>of a till receipt left pixel-for-pixel identical after two lines were retyped.</span></li>
+        <li class="card"><b>29 to 0</b><span>colour distance from the original ink on a neon sign, before and after the colour lock.</span></li>
+        <li class="card"><b>0.252 to 0.010</b><span>drift of the unedited word on the bookshop sign, one drawing pass against two.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer class="end">
+  <div class="wrap">
+    <div class="end-cta">
+      <div><h2>Open a photo and retype a line</h2><p>Drop it anywhere on the home page, or paste it from the clipboard.</p></div>
+      <a class="go-pair" href="/"><span class="btn lime lg">Open a photo</span><span class="circ" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+    </div>
+    <div class="end-cols">
+      <div><a class="mark" href="/"><s>Re</s>type</a><p>Edit the text inside a photo and leave the rest of it alone. Every demo photo on this site was generated for it, then edited with Retype itself.</p></div>
+      <div><h3>Product</h3><ul><li><a href="/examples">Examples</a></li><li><a href="/how">How it works</a></li><li><a href="/uses">Use cases</a></li></ul></div>
+      <div><h3>More</h3><ul><li><a href="/faq">Questions</a></li><li><a href="/faq#responsible">Responsible use</a></li><li><a href="https://github.com/valletivarish/retype">Source on GitHub</a></li></ul></div>
+    </div>
+  </div>
+  <div class="giant" aria-hidden="true"><s>Re</s>type</div>
+</footer>
+<script src="/site.js"></script>
+</body>
+</html>

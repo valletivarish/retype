@@ -13,11 +13,17 @@ const IMAGE_MODELS = list('GEMINI_IMAGE_MODEL', 'gemini-nano-banana-3,gemini-3-p
 const OCR_MODELS = list('GEMINI_OCR_MODEL', 'gemini-3.8-flash,gemini-3.5-flash,gemini-2.5-flash');
 const LOCATION = process.env.GOOGLE_CLOUD_LOCATION || 'global';
 const HEDGE_MS = Number(process.env.HEDGE_MS || 30e3); // start a backup text-model call if the first is this slow
+const LOW_MATCH = 80; // a match score under this sends the edit through the correcting pass again
 const MAX_ATTEMPTS = 3; // edit attempts when the result fails verification
 const gcloud = args => { try { return execFileSync('gcloud', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
 const PROJECT = KEY ? '' : (process.env.GOOGLE_CLOUD_PROJECT || gcloud(['config', 'get-value', 'project']));
 const BACKEND = KEY ? 'AI Studio' : PROJECT ? `Vertex AI (${PROJECT}, ${LOCATION})` : null;
-const page = new URL('./index.html', import.meta.url);
+// Pages and assets: flat lowercase names (and img/ ones) with a known extension, so no request path can leave the folder.
+const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', webp: 'image/webp' };
+const asset = url => {
+  const [, name, ext = 'html'] = url.split('?')[0].match(/^\/((?:img\/)?[a-z0-9-]*)(?:\.(html|css|js|webp))?$/) || [];
+  return name === undefined ? null : { file: new URL(`./${name || 'index'}.${ext}`, import.meta.url), type: TYPES[ext] };
+};
 // Hosted mode (Cloud Run sets K_SERVICE): listen on all interfaces, take tokens from the metadata server,
 // answer only the origins in ALLOW_ORIGIN, and cap how many model calls one address can make.
 const HOSTED = !!process.env.K_SERVICE;
@@ -229,13 +235,14 @@ function prompt(edits, problems) {
 
 // Second pass: show the model the original next to its own draft and have it redraw the new text to match the
 // original lettering. The first pass spells correctly but drifts in letter size, weight and spacing.
-async function refine(original, draft, edits) {
+async function refine(original, draft, edits, problems = []) {
   const text = [
     'The first image is the original photo. The second image is the same photo after these text changes:',
     ...edits.map((e, i) => `${i + 1}. ${JSON.stringify(e.old)} became ${e.new ? JSON.stringify(e.new) : 'nothing (removed)'}.${widthHint(e)}`),
     'Compare the changed text in the second image with the text it replaced in the first image, then output a corrected version of the second image.',
     'In it the new text is lettered exactly like the original text was: same typeface or handwriting, letter height, stroke weight, letter spacing, colour, relief and shadow depth, texture, sharpness, baseline, rotation and perspective. Measure the letter height, letter width and the gaps between letters against the first image and make them equal; the new text must not be stretched or spaced out to fill the space the old text had.',
     'Keep the new spelling exactly as listed, character for character.',
+    ...(problems.length ? [`A checker compared the two images and found these faults in the second one, so fix them: ${problems.map(p => `${JSON.stringify(p.text)}: ${p.issue}`).join('; ')}.`] : []),
     'Everything outside the changed text must be identical to the first image, with the same size and framing.',
   ].join('\n');
   const img = (await generate(IMAGE_MODELS, [original, draft], text, { responseModalities: ['IMAGE'] })).find(p => p.inlineData)?.inlineData;
@@ -251,7 +258,8 @@ async function verify(original, edited, edits) {
     '- text_ok: the edited image shows the new text spelled exactly as given, character for character (for a removal: the old text is gone and the gap is cleanly filled).\n' +
     '- style_ok: the new lettering matches the text it replaced in the original: same font or handwriting, weight, letter height, letter spacing, slant, colour, relief, sharpness/blur and print texture. Fail it only for a difference a careful viewer comparing both images would notice.\n' +
     '- issue: a short description of what is wrong, or an empty string.\n' +
-    'Answer with only a JSON array of objects {"index": int, "text_ok": bool, "style_ok": bool, "issue": string}, one per edit.\n' +
+    '- match: an integer 0-100 for how closely the new lettering resembles the lettering it replaced, judged as a forensic examiner would: 100 means indistinguishable from the original in typeface, letter height, weight, spacing, colour, texture and sharpness; 90 means differences only visible when zoomed in; 70 means noticeable on a careful look; below 50 means obviously edited. Wrong spelling caps it at 30.\n' +
+    'Answer with only a JSON array of objects {"index": int, "text_ok": bool, "style_ok": bool, "issue": string, "match": int}, one per edit.\n' +
     edits.map((e, i) => `Edit ${i}: ${JSON.stringify(e.old)} → ${e.new ? JSON.stringify(e.new) : '(removed)'} at box [x,y,w,h] ${JSON.stringify(e.box.map(v => Math.round(v * 1000)))} on a 0-1000 scale.`).join('\n'),
     {
       temperature: 0,
@@ -260,36 +268,50 @@ async function verify(original, edited, edits) {
         type: 'ARRAY',
         items: {
           type: 'OBJECT',
-          properties: { index: { type: 'INTEGER' }, text_ok: { type: 'BOOLEAN' }, style_ok: { type: 'BOOLEAN' }, issue: { type: 'STRING' } },
-          required: ['index', 'text_ok', 'style_ok', 'issue'],
+          properties: { index: { type: 'INTEGER' }, text_ok: { type: 'BOOLEAN' }, style_ok: { type: 'BOOLEAN' }, issue: { type: 'STRING' }, match: { type: 'INTEGER' } },
+          required: ['index', 'text_ok', 'style_ok', 'issue', 'match'],
         },
       },
     }, 90e3, HEDGE_MS);
   const rows = parseRows(parts);
   // Lenient about key names (they drift without a schema). A missing or unreadable verdict is not a failure.
   const flag = (r, ...keys) => { for (const k of keys) if (typeof r?.[k] === 'boolean') return r[k]; return true; };
+  const row = i => rows.find(r => Number(r?.index ?? r?.edit ?? r?.id) === i) ?? (rows.length === edits.length ? rows[i] : null);
+  // The model's own estimate of how original each edit looks; null when it gave no usable number.
+  const scores = edits.map((e, i) => { const m = Number(row(i)?.match); return { text: e.new || `(remove ${e.old})`, match: Number.isFinite(m) ? Math.min(100, Math.max(0, Math.round(m))) : null }; });
   const problems = edits.map((e, i) => {
-    const r = rows.find(r => Number(r?.index ?? r?.edit ?? r?.id) === i) ?? (rows.length === edits.length ? rows[i] : null);
+    const r = row(i);
     const textOk = flag(r, 'text_ok', 'textOk', 'text'), styleOk = flag(r, 'style_ok', 'styleOk', 'style');
+    // A pass with a low match score still gets the correcting pass once more: "ok" at 70 is not good enough.
+    if (textOk && styleOk && scores[i].match != null && scores[i].match < LOW_MATCH) return { text: e.new || `(remove ${e.old})`, wrongText: false, issue: String(r?.issue || 'the lettering does not fully match the original; compare letter shapes, weight, spacing and texture') };
     return textOk && styleOk ? null : { text: e.new || `(remove ${e.old})`, wrongText: !textOk, issue: String(r?.issue || (textOk ? 'style differs' : 'text is wrong')) };
   }).filter(Boolean);
-  console.log(`verify: ${problems.length ? problems.map(p => `${JSON.stringify(p.text)} ${p.wrongText ? 'TEXT' : 'style'}: ${p.issue}`).join(' | ') : 'ok'}`);
-  return problems;
+  console.log(`verify: ${problems.length ? problems.map(p => `${JSON.stringify(p.text)} ${p.wrongText ? 'TEXT' : 'style'}: ${p.issue}`).join(' | ') : 'ok'}  match ${scores.map(s => s.match).join(',')}`);
+  return { problems, scores };
 }
 
 // Edit, then judge the result against the original; retry (telling the model what it got wrong) and keep the best attempt.
-async function edit(image, edits) {
-  let best = null, problems = [];
+async function edit(image, edits, onStage = () => {}) {
+  let best = null, problems = [], scores = [];
+  let prev = null;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    const parts = await generate(IMAGE_MODELS, image, prompt(edits, problems), { responseModalities: ['IMAGE'] });
-    const img = parts.find(p => p.inlineData)?.inlineData;
-    if (!img) { if (attempt === MAX_ATTEMPTS && !best) throw fail(502, 'No image returned'); continue; }
-    let out = `data:${img.mimeType || 'image/png'};base64,${img.data}`;
-    // ponytail: the refined image replaces the draft unchecked against it; verify both and keep the better if refine ever regresses.
-    try { out = await refine(image, out, edits); } catch (e) { console.log(`refine skipped: ${e.message}`); }
-    try { problems = await verify(image, out, edits); }
+    let out = prev;
+    // Wrong spelling (or nothing to build on) means a fresh drawing. A doubt about the look alone goes straight
+    // back through the correcting pass with the checker's notes, on the image we already have.
+    if (!prev || problems.some(p => p.wrongText)) {
+      onStage('draw', attempt);
+      const img = (await generate(IMAGE_MODELS, image, prompt(edits, problems), { responseModalities: ['IMAGE'] })).find(p => p.inlineData)?.inlineData;
+      if (!img) { if (attempt === MAX_ATTEMPTS && !best) throw fail(502, 'No image returned'); continue; }
+      out = `data:${img.mimeType || 'image/png'};base64,${img.data}`;
+    }
+    // ponytail: the corrected image replaces the draft unchecked against it; verify both and keep the better if this ever regresses.
+    onStage('correct', attempt);
+    try { out = await refine(image, out, edits, problems); } catch (e) { console.log(`refine skipped: ${e.message}`); }
+    prev = out;
+    onStage('check', attempt);
+    try { ({ problems, scores } = await verify(image, out, edits)); }
     catch { return best || { image: out, verified: null, problems: [], attempts: attempt }; } // can't verify → hand back unverified
-    if (!best || problems.length < best.problems.length) best = { image: out, verified: !problems.length, problems, attempts: attempt };
+    if (!best || problems.length < best.problems.length) best = { image: out, verified: !problems.length, problems, scores, attempts: attempt };
     if (!problems.length) break;
     if (attempt >= 2 && !problems.some(p => p.wrongText)) break; // style-only doubts get one retry, wrong text gets all
   }
@@ -331,7 +353,6 @@ http.createServer(async (req, res) => {
       recent.push(now); RATE.hits.set(ip, recent);
       if (RATE.hits.size > 5000) RATE.hits.clear();
     }
-    if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) return send(200, await readFile(page), 'text/html; charset=utf-8');
     if (req.method === 'GET' && req.url === '/api/config') return send(200, { model: BACKEND ? IMAGE_MODELS[0] : null, backend: HOSTED ? 'hosted' : BACKEND });
     if (req.method === 'POST' && (req.url === '/api/ocr' || req.url === '/api/edit')) {
       if (!BACKEND) return send(400, { error: 'No Gemini backend: set GEMINI_API_KEY or a gcloud project' });
@@ -344,8 +365,16 @@ http.createServer(async (req, res) => {
         .filter(e => e && validBox(e.box) && typeof e.new === 'string' && typeof e.old === 'string' && e.new !== e.old)
         .map(e => ({ old: e.old.slice(0, 500), new: e.new.slice(0, 500), box: e.box }));
       if (!edits.length) throw fail(400, 'No valid edits');
-      return send(200, await edit(body.image, edits));
+      if (!body.progress) return send(200, await edit(body.image, edits));
+      // Progress mode: one JSON object per line, a {stage} for each step as it starts, then {result} or {error}.
+      res.writeHead(200, { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no' });
+      const line = o => res.write(JSON.stringify(o) + '\n');
+      try { line({ result: await edit(body.image, edits, (stage, attempt) => line({ stage, attempt })) }); }
+      catch (e) { line({ error: e.message }); }
+      return res.end();
     }
+    const a = req.method === 'GET' && asset(req.url);
+    if (a) { const body = await readFile(a.file).catch(() => null); if (body) return send(200, body, a.type); }
     send(404, { error: 'not found' });
   } catch (e) {
     send(e.status || 500, { error: e.message });

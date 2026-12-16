@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions and responsible use: Retype</title>
+<meta name="description" content="What Retype can read, how accurate the edits are, where your photos go, and what the tool must not be used for.">
+<meta property="og:title" content="Questions and responsible use: Retype">
+<meta property="og:description" content="What Retype can read, how accurate the edits are, where your photos go, and what the tool must not be used for.">
+<meta name="theme-color" content="#0A0D0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%230A0D0B'/%3E%3Ctext x='16' y='23' font-family='system-ui' font-weight='700' font-size='20' fill='%23CDF564' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar" id="bar">
+  <a class="mark" href="/" aria-label="Retype, home"><s>Re</s>type</a>
+  <nav aria-label="Pages"><a href="/examples">Examples</a><a href="/how">How it works</a><a href="/uses">Use cases</a><a href="/faq" aria-current="page">Questions</a></nav>
+  <div class="acts">
+    <a class="btn primary" href="/">Open a photo</a>
+  </div>
+</header>
+<main id="main">
+  <div class="hero page" id="top">
+    <div class="wrap">
+      <span class="eyebrow rise">Questions</span>
+      <h1 class="rise" style="--i:1">Questions, and where the line is</h1>
+      <p class="lede rise" style="--i:2">How the tool behaves, how far to trust a result, what happens to your photo, and the uses that are off limits.</p>
+      <nav class="mnav" aria-label="Pages"><a href="/examples">Examples</a><a href="/how">How it works</a><a href="/uses">Use cases</a><a href="/faq" aria-current="page">Questions</a></nav>
+    </div>
+  </div>
+
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="card faq"><details><summary>What kinds of text can it read?</summary><p>Print, handwriting, brush lettering, chalk and neon. It has been tried on chalkboards, shop signs, jar labels, crumpled till receipts and a restaurant bill in Chinese and English.</p></details><details><summary>Which languages does it work with?</summary><p>The models behind it read and write most widely used scripts, including Latin, Devanagari, Chinese, Japanese, Arabic and Telugu. It has been tested most on English, and on a bill in Chinese and English, so check the result closely in other scripts.</p></details><details><summary>How do I remove text instead of replacing it?</summary><p>Clear the line in the list, or press Remove text. The gap is filled with the background that surrounds it.</p></details><details><summary>Can I make several rounds of edits?</summary><p>Yes. Press Keep editing the result and the edited photo becomes the new starting point, with its text read again.</p></details><details><summary>Which files can I open?</summary><p>JPG, PNG and WebP. You can also drop a photo anywhere on the home page or paste one from the clipboard. Large photos are scaled to 2400 pixels on the long side.</p></details></div>
+      <h2 class="faq-h">Accuracy</h2>
+      <div class="card faq"><details><summary>Does it change anything besides the text?</summary><p>No. After the image model has redrawn a line, your original pixels are restored everywhere outside the new lettering. The report after each edit tells you what share of the photo is identical.</p></details><details><summary>How does the new text end up matching the old lettering?</summary><p>Each edit is drawn twice. The second pass puts the draft next to your original and redraws the new words to the same letter height, weight and spacing. Words you did not change are told to stay exactly where they were.</p></details><details><summary>Why does an edit take 30 to 120 seconds?</summary><p>Two drawing passes, then a separate model checks the spelling and the lettering against your original. A wrong letter sends the edit back, up to three times. Dense documents sit at the slow end.</p></details><details><summary>What if the result still looks off?</summary><p>The report flags anything the check was unsure about. You can run the edit again, or switch to Model output to see the raw result before your pixels were restored.</p></details></div>
+      <h2 class="faq-h" id="responsible">Privacy and responsible use</h2>
+      <div class="card faq"><details><summary>Where do my photos go?</summary><p>A photo is sent to Google Gemini models to be read and redrawn, then comes straight back to your browser. Retype keeps no copy of it.</p></details><details><summary>Can I edit receipts and documents?</summary><p>You can, for mock-ups, translations, redactions and fixing typos in your own material. Passing off an edited receipt, bill or document as genuine is fraud, and this tool is not for that.</p></details><details><summary>What should I not use this for?</summary><p>Anything meant to deceive: altered identity documents, invoices, tickets, certificates, screenshots of messages presented as real, or signs and labels that make a false claim about someone else.</p></details><details><summary>Is an edited photo marked in any way?</summary><p>Images that come back from Google image models carry an invisible SynthID watermark in the regions the model drew. Retype does not add or remove anything else.</p></details></div>
+    </div>
+  </section>
+</main>
+<footer class="end">
+  <div class="wrap">
+    <div class="end-cta">
+      <div><h2>Open a photo and retype a line</h2><p>Drop it anywhere on the home page, or paste it from the clipboard.</p></div>
+      <a class="go-pair" href="/"><span class="btn lime lg">Open a photo</span><span class="circ" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+    </div>
+    <div class="end-cols">
+      <div><a class="mark" href="/"><s>Re</s>type</a><p>Edit the text inside a photo and leave the rest of it alone. Every demo photo on this site was generated for it, then edited with Retype itself.</p></div>
+      <div><h3>Product</h3><ul><li><a href="/examples">Examples</a></li><li><a href="/how">How it works</a></li><li><a href="/uses">Use cases</a></li></ul></div>
+      <div><h3>More</h3><ul><li><a href="/faq">Questions</a></li><li><a href="/faq#responsible">Responsible use</a></li><li><a href="https://github.com/valletivarish/retype">Source on GitHub</a></li></ul></div>
+    </div>
+  </div>
+  <div class="giant" aria-hidden="true"><s>Re</s>type</div>
+</footer>
+<script src="/site.js"></script>
+</body>
+</html>
