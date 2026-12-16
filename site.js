@@ -8,7 +8,7 @@
 
   if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.head, .kinds, .shots > figure, .steps li, .cell, .usegrid li, .facts li, .split, .faq, .end-cta').forEach(el => {
+    document.querySelectorAll('.head, .kinds, .shots > figure, .steps li, .cell, .usegrid li, .usecards li, .show-head, .screen, .facts li, .split, .faq, .end-cta').forEach(el => {
       if (el.getBoundingClientRect().top < innerHeight) return; // already on screen: show it, don't fade it in
       el.classList.add('rv'); el.style.setProperty('--d', [...el.parentNode.children].indexOf(el) % 4); io.observe(el);
     });

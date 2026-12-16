@@ -58,11 +58,10 @@
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="wrap kinds">
+    <div class="wrap kinds">
     <p>Reads and rewrites text in many languages</p>
     <ul><li lang="en">English</li><li lang="hi">हिन्दी</li><li lang="zh">中文</li><li lang="es">Español</li><li lang="ar">العربية</li><li lang="ja">日本語</li><li lang="fr">Français</li><li lang="te">తెలుగు</li></ul>
+  </div>
   </div>
 
   <section class="block" id="examples">
@@ -89,6 +88,21 @@
         </div><figcaption class="mono"><span><s>Call Anna</s> <b>Call Maya</b></span><span><s>at 5 pm</s> <b>at 6 pm</b></span></figcaption></figure>
       </div>
       <div class="more"><a class="btn" href="/examples">See all seven examples</a></div>
+    </div>
+  </section>
+
+  <section class="showcase" id="product">
+    <div class="wrap">
+      <div class="show-head">
+        <div><span class="eyebrow">The editor</span><h2>Every line of text becomes a field you can type into</h2></div>
+        <ul class="show-points">
+          <li><b>Click the photo or search the list</b><span>Each line the reader found is boxed on the photo and listed beside it.</span></li>
+          <li><b>Watch each step happen</b><span>Draw, correct, check and restore light up as the server reaches them.</span></li>
+          <li><b>See how original it looks</b><span>A match score out of 100 for every edit, and a note if anything is off.</span></li>
+        </ul>
+      </div>
+      <figure class="screen"><div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>retype-lilac.vercel.app</span></div>
+        <img src="/img/editor.webp" width="2240" height="1338" alt="The Retype editor after an edit: a bookshop photo with its sign changed from Riverside Books to Harbour Books, the list of text lines on the right and a report with the match score" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 
@@ -137,7 +151,12 @@
   <section class="block" id="uses">
     <div class="wrap">
       <div class="head"><span class="eyebrow">Use cases</span><h2>What you can retype</h2><p class="sub">Any photo where the words are wrong and a reshoot is not worth it.</p></div>
-      <ul class="usegrid"><li class="card"><h3>Shop signs and boards</h3><p>Try new wording on your own sign before anyone picks up a brush.</p><div class="pair mono"><s>SALE ENDS FRIDAY</s><span>SALE ENDS SUNDAY</span></div></li><li class="card"><h3>Packaging and product shots</h3><p>Localise a label for another market from the photo you already have.</p><div class="pair mono"><s>STRAWBERRY</s><span>FRAISE</span></div></li><li class="card"><h3>Menus and price lists</h3><p>Swap one dish on a chalkboard menu and keep the chalk.</p><div class="pair mono"><s>SOUP OF THE DAY</s><span>TOMATO AND BASIL</span></div></li><li class="card"><h3>Screenshots and slides</h3><p>Fix the typo you spotted after the meeting invite went out.</p><div class="pair mono"><s>Quaterly review</s><span>Quarterly review</span></div></li></ul>
+      <ul class="usecards">
+        <li class="card ucard"><div class="uimg"><img src="/img/shop-a.webp" alt="" loading="lazy" decoding="async"></div><div class="utxt"><h3>Shop signs and boards</h3><p>Try new wording on a sign before anyone picks up a brush.</p><div class="pair mono"><s>RIVERSIDE BOOKS</s><span>HARBOUR BOOKS</span></div></div></li>
+        <li class="card ucard"><div class="uimg"><img src="/img/jar-a.webp" alt="" loading="lazy" decoding="async"></div><div class="utxt"><h3>Packaging and labels</h3><p>Show a product in another flavour or market from the photo you have.</p><div class="pair mono"><s>STRAWBERRY</s><span>APRICOT</span></div></div></li>
+        <li class="card ucard"><div class="uimg"><img src="/img/menu-a.webp" alt="" loading="lazy" decoding="async"></div><div class="utxt"><h3>Menus and price lists</h3><p>Swap one dish on a chalkboard and keep the chalk.</p><div class="pair mono"><s>SOUP OF THE DAY</s><span>TOMATO SOUP</span></div></div></li>
+        <li class="card ucard"><div class="uimg zoom"><img src="/img/note-a.webp" alt="" loading="lazy" decoding="async"></div><div class="utxt"><h3>Notes and handwriting</h3><p>Change a name or a time and keep the hand it was written in.</p><div class="pair mono"><s>Call Anna</s><span>Call Maya</span></div></div></li>
+      </ul>
       <div class="more"><a class="btn" href="/uses">See more use cases</a></div>
     </div>
   </section>
@@ -233,7 +252,6 @@
     </div>
   </aside>
 </div>
-
 <script src="/site.js"></script>
 <script>const DEMO = {"sign": {"b": "/img/sign-b.webp"}};</script>
 <script>
@@ -344,7 +362,7 @@ function renderBoxes() {
     const b = document.createElement('button');
     b.className = 'box'; b.dataset.i = i;
     Object.assign(b.style, { left: l.box[0] * 100 + '%', top: l.box[1] * 100 + '%', width: l.box[2] * 100 + '%', height: l.box[3] * 100 + '%' });
-    b.innerHTML = '<span class="fix"></span>';
+    b.innerHTML = '<span class="fix"></span><span class="tip"></span>';
     b.onclick = () => select(i, true);
     b.onmouseenter = () => hot(i, true); b.onmouseleave = () => hot(i, false);
     print.insertBefore(b, $('before'));
@@ -359,6 +377,7 @@ function paintBox(i) {
   b.classList.toggle('sel', S.sel === i);
   b.setAttribute('aria-label', isChanged ? `"${l.text}", changing to "${l.edit || 'nothing'}"` : `Edit "${l.text}"`);
   b.querySelector('.fix').textContent = l.edit ? l.edit : 'Remove';
+  b.querySelector('.tip').textContent = l.text;
 }
 function hot(i, on) {
   $('print').querySelector(`.box[data-i="${i}"]`)?.classList.toggle('hot', on);
@@ -371,6 +390,10 @@ function select(i, focus) {
     paintBox(k);
     $('list').querySelector(`.row[data-i="${k}"]`)?.classList.toggle('sel', k === i);
   }
+  // Spotlight the selected line on the photo: the others dim, and the photo scrolls to it when zoomed in.
+  $('print').classList.toggle('focusing', i >= 0);
+  const box = $('print').querySelector(`.box[data-i="${i}"]`);
+  if (box && i !== prev) { box.classList.remove('ping'); void box.offsetWidth; box.classList.add('ping'); box.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: motionOK ? 'smooth' : 'auto' }); }
   const row = $('list').querySelector(`.row[data-i="${i}"]`);
   if (focus && row) {
     if (row.hidden) { $('find').value = ''; filterRows(); }

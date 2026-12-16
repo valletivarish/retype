@@ -150,10 +150,11 @@ kbd { font: inherit; font-size: 12px; opacity: .75; }
 .cmp:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
 
 /* ---------- sections ---------- */
-.kinds { padding: 8px 0 0; text-align: center; }
+.kinds { margin-top: clamp(64px, 8vw, 104px); text-align: center; color: var(--ink); }
 .kinds p { margin: 0 0 20px; font-size: 18px; font-weight: 500; letter-spacing: -0.015em; }
 .kinds ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px clamp(24px, 4vw, 56px); }
-.kinds li { font-size: clamp(18px, 1.9vw, 24px); font-weight: 600; letter-spacing: -0.03em; color: color-mix(in srgb, var(--muted) 70%, var(--bg)); }
+.kinds p { color: var(--ink); font-size: 15px; font-weight: 500; }
+.kinds li { font-size: clamp(18px, 1.9vw, 24px); font-weight: 600; letter-spacing: -0.02em; color: color-mix(in srgb, var(--ink) 55%, transparent); }
 section.block { padding: clamp(64px, 9vw, 120px) 0 0; }
 .head { text-align: center; max-width: 760px; margin: 0 auto clamp(36px, 4vw, 56px); }
 .head.left { text-align: left; margin-left: 0; }
@@ -480,3 +481,49 @@ body.over .dropzone { display: grid; }
 .loader i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.22); border-top-color: var(--lime); animation: spin .8s linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .loader, .print.working::after, .print.reading::after, .skels i, .stages li.now::before, .meter i, .print.fresh .box { animation: none; } }
+
+/* ---------- the editor, shown on a dark card ---------- */
+.showcase { margin: clamp(64px, 9vw, 120px) 12px 0; border-radius: 28px; background: var(--night); color: #fff; padding-top: clamp(48px, 6vw, 88px); overflow: hidden; position: relative; isolation: isolate; }
+.showcase::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 84px 84px;
+  -webkit-mask-image: radial-gradient(60% 50% at 20% 0%, #000 10%, transparent 75%); mask-image: radial-gradient(60% 50% at 20% 0%, #000 10%, transparent 75%); }
+.showcase::after { content: ""; position: absolute; z-index: -1; left: 15%; bottom: -10%; width: 70%; height: 60%; background: radial-gradient(closest-side, rgba(157, 181, 150, .34), transparent); }
+.show-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 80px); align-items: end; margin-bottom: clamp(40px, 5vw, 64px); }
+.show-head h2 { margin: 0; font-size: clamp(30px, 3.7vw, 50px); line-height: 1.08; letter-spacing: -0.04em; font-weight: 500; text-wrap: balance; }
+.showcase .eyebrow { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: #DDE4DD; }
+.showcase .eyebrow::before { background: var(--lime); box-shadow: none; width: 8px; height: 8px; margin: 0 2px 0 5px; }
+.show-points { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.show-points li { padding-top: 16px; border-top: 1px solid rgba(255,255,255,.14); display: grid; gap: 6px; font-size: 14.5px; }
+.show-points b { font-weight: 500; }
+.show-points span { color: #A9B3AA; }
+.screen { margin: 0 auto -2px; max-width: 1120px; border-radius: 16px 16px 0 0; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 -24px 80px -20px rgba(157, 181, 150, .35); line-height: 0; }
+.chrome { height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #E9ECE7; line-height: 1; }
+.chrome i { width: 11px; height: 11px; border-radius: 50%; background: #CBD1C8; }
+.chrome span { margin: 0 auto; font-size: 12px; color: #636D66; background: #fff; padding: 5px 40px; border-radius: 999px; }
+.screen img { display: block; width: 100%; height: auto; }
+
+/* use cases with the photo they came from */
+.usecards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.ucard { padding: 10px; display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+.uimg { aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--stage); }
+.uimg img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale .6s var(--ease); }
+.ucard:hover .uimg img { scale: 1.04; }
+.utxt { padding: 16px 10px 8px; display: grid; gap: 6px; align-content: start; }
+.utxt h3 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.utxt p { margin: 0; font-size: 14.5px; color: var(--text2); }
+.utxt .pair { margin-top: 8px; }
+@media (max-width: 1100px) { .usecards { grid-template-columns: 1fr 1fr; } .show-points { grid-template-columns: 1fr; gap: 16px; } }
+@media (max-width: 700px) { .usecards { grid-template-columns: 1fr; } .show-head { grid-template-columns: 1fr; } .chrome span { display: none; } .showcase { margin-left: 8px; margin-right: 8px; } }
+@media (prefers-reduced-motion: reduce) { .ucard:hover .uimg img { scale: none; } }
+.uimg.zoom img { width: 170%; height: 170%; max-width: none; margin: -32% 0 0 -35%; }
+
+/* the line being edited: lit in lime, everything else on the photo steps back */
+.print.focusing .box:not(.sel) { opacity: .28; transition: opacity .2s var(--ease); }
+.print.focusing .box:not(.sel):hover { opacity: 1; }
+.box.sel, .box.changed.sel { z-index: 3; border: 2px solid #CDF564; background: rgba(205, 245, 100, .2); box-shadow: 0 0 0 1.5px #0C110E, 0 0 0 7px rgba(205, 245, 100, .28), 0 8px 24px rgba(12, 17, 14, .35); }
+.box.ping { animation: ping .55s var(--ease); }
+@keyframes ping { 0% { scale: 1.25; opacity: .2; } 100% { scale: 1; opacity: 1; } }
+.box .tip { position: absolute; left: -2px; top: calc(100% + 6px); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; display: none;
+  background: #0C110E; color: #CDF564; font: 500 12px/1.8 "Geist", system-ui, sans-serif; padding: 0 8px; border-radius: 6px; }
+.box.sel:not(.changed) .tip { display: block; }
+@media (prefers-reduced-motion: reduce) { .box.ping { animation: none; } }
