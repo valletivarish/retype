@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Retype: edit the text in a photo</title>
-<meta name="description" content="Retype the words inside a photo. Signs, labels, handwriting and receipts become editable text, the lettering matches, and the rest of the picture stays untouched.">
+<meta name="description" content="Retype the words inside a photo. Signs, labels, menus and handwriting become editable text, the lettering matches, and the rest of the picture stays untouched.">
 <meta property="og:title" content="Retype: edit the text in a photo">
-<meta property="og:description" content="Retype the words inside a photo. Signs, labels, handwriting and receipts become editable text, the lettering matches, and the rest of the picture stays untouched.">
+<meta property="og:description" content="Retype the words inside a photo. Signs, labels, menus and handwriting become editable text, the lettering matches, and the rest of the picture stays untouched.">
 <meta name="theme-color" content="#0A0D0B">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%230A0D0B'/%3E%3Ctext x='16' y='23' font-family='system-ui' font-weight='700' font-size='20' fill='%23CDF564' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,13 +32,15 @@
     <div class="wrap hero-in">
       <div>
         <h1 class="rise">Retype the words in any photo</h1>
-        <p class="lede rise" style="--i:1">Signs, labels, handwriting and receipts become editable text. The lettering matches and the rest of the picture stays untouched.</p>
+        <p class="lede rise" style="--i:1">Signs, labels, menus and handwriting become editable text. The lettering matches and the rest of the picture stays untouched.</p>
         <div class="cta rise" style="--i:2">
           <label class="go-pair"><span class="btn lime lg">Open a photo</span><span class="circ" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span><input class="file vh" type="file" accept="image/*"></label>
           <button class="textlink" data-sample="sign">Try the bakery sign</button>
         </div>
-        <div class="made rise" style="--i:3">Measured on the demo photos
-          <ul class="mono"><li>97.0% of a receipt untouched</li><li>2 drawing passes per edit</li><li>Checked against your original</li></ul>
+        <div class="proof rise" style="--i:3">
+          <div class="ring" style="--p:92" role="img" aria-label="Measured match: 92 out of 100"><b class="mono">92</b></div>
+          <div class="proof-t"><b>Looks original</b><span>Measured on the bakery edit shown here: letter height and sharpness match, spelling and style checked</span></div>
+          <div class="proof-n"><b class="mono">98.1%</b><span>of its pixels untouched</span></div>
         </div>
         <nav class="mnav" aria-label="Pages"><a href="/examples">Examples</a><a href="/how">How it works</a><a href="/uses">Use cases</a><a href="/faq">Questions</a></nav>
       </div>
@@ -66,7 +68,7 @@
 
   <section class="block" id="examples">
     <div class="wrap">
-      <div class="head"><span class="eyebrow">Examples</span><h2>Real edits, with nothing touched up afterwards</h2><p class="sub">Each of these was made by this tool. Drag across a photo to compare.</p></div>
+      <div class="head"><h2>Real edits, with nothing touched up afterwards</h2><p class="sub">Each of these was made by this tool. Drag across a photo to compare.</p></div>
       <div class="shots">
         <figure class="card "><div class="cmp" style="--x:8%">
           <img src="/img/neon-a.webp" alt="The same neon sign reading: Cold brews, all night" decoding="async">
@@ -87,14 +89,14 @@
           <input type="range" min="0" max="100" value="8" step="0.1" aria-label="Before and after position">
         </div><figcaption class="mono"><span><s>Call Anna</s> <b>Call Maya</b></span><span><s>at 5 pm</s> <b>at 6 pm</b></span></figcaption></figure>
       </div>
-      <div class="more"><a class="btn" href="/examples">See all seven examples</a></div>
+      <div class="more"><a class="btn" href="/examples">See all six examples</a></div>
     </div>
   </section>
 
   <section class="showcase" id="product">
     <div class="wrap">
       <div class="show-head">
-        <div><span class="eyebrow">The editor</span><h2>Every line of text becomes a field you can type into</h2></div>
+        <div><h2>Every line of text becomes a field you can type into</h2></div>
         <ul class="show-points">
           <li><b>Click the photo or search the list</b><span>Each line the reader found is boxed on the photo and listed beside it.</span></li>
           <li><b>Watch each step happen</b><span>Draw, correct, check and restore light up as the server reaches them.</span></li>
@@ -108,7 +110,7 @@
 
   <section class="block" id="how">
     <div class="wrap">
-      <div class="head"><span class="eyebrow">How it works</span><h2>Four steps between your photo and the result</h2><p class="sub">You do the second one. The rest takes about a minute.</p></div>
+      <div class="head"><h2>Four steps between your photo and the result</h2><p class="sub">You do the second one. The rest takes about a minute.</p></div>
       <ol class="steps">
         <li><div class="shot" data-boxes="all" role="img" aria-label="The bakery sign with a box around every line of text"></div><h3>Read</h3><p>A vision model finds every line of text, from neon tube to biro, and marks where it sits.</p></li>
         <li><div class="shot type" aria-hidden="true"><s>BREAD</s><div>BAGELS</div></div><h3>Retype</h3><p>You change the lines you want. Clear a line and that text is erased from the picture.</p></li>
@@ -121,11 +123,11 @@
 
   <section class="block" id="features">
     <div class="wrap">
-      <div class="head"><span class="eyebrow">Accuracy</span><h2>Built so nothing else moves</h2><p class="sub">Every number here was measured on an edit shown on this site.</p></div>
+      <div class="head"><h2>Built so nothing else moves</h2><p class="sub">Every number here was measured on an edit shown on this site.</p></div>
       <div class="bento">
         <div class="cell a">
-          <div class="a-top"><div class="figure">97.0%</div>
-            <div><h3>of the till receipt is untouched</h3><p>Counted pixel by pixel after two lines were retyped. The red cells are the share that changed.</p></div></div>
+          <div class="a-top"><div class="figure">97.4%</div>
+            <div><h3>of the sticky note is untouched</h3><p>Counted pixel by pixel after two lines of handwriting were retyped. The red cells are the share that changed.</p></div></div>
           <div class="art"><div class="pixels" id="pixels" aria-hidden="true"></div></div>
         </div>
         <div class="cell b">
@@ -137,10 +139,10 @@
           <div class="art"><div class="lock mono"><span>0.252</span><span>to</span><span>0.010</span></div><small class="cap">Drift of the word that was not edited on the bookshop sign, one pass against two.</small></div>
         </div>
         <div class="cell d">
-          <div><h3>Made for crowded documents</h3><p>Search a fifty-line bill for the line you need, erase text outright, or carry a result straight into another round of edits.</p></div>
+          <div><h3>Made for busy photos</h3><p>Search a crowded menu for the line you need, erase text outright, or carry a result straight into another round of edits.</p></div>
           <div class="tools" aria-hidden="true">
             <div class="f find">Find a line</div>
-            <div class="f">SERVICE CHARGE<em>Remove text</em></div>
+            <div class="f">SOLD OUT<em>Remove text</em></div>
             <div class="f">Keep editing the result</div>
           </div>
         </div>
@@ -150,7 +152,7 @@
 
   <section class="block" id="uses">
     <div class="wrap">
-      <div class="head"><span class="eyebrow">Use cases</span><h2>What you can retype</h2><p class="sub">Any photo where the words are wrong and a reshoot is not worth it.</p></div>
+      <div class="head"><h2>What you can retype</h2><p class="sub">Any photo where the words are wrong and a reshoot is not worth it.</p></div>
       <ul class="usecards">
         <li class="card ucard"><div class="uimg"><img src="/img/shop-a.webp" alt="" loading="lazy" decoding="async"></div><div class="utxt"><h3>Shop signs and boards</h3><p>Try new wording on a sign before anyone picks up a brush.</p><div class="pair mono"><s>RIVERSIDE BOOKS</s><span>HARBOUR BOOKS</span></div></div></li>
         <li class="card ucard"><div class="uimg"><img src="/img/jar-a.webp" alt="" loading="lazy" decoding="async"></div><div class="utxt"><h3>Packaging and labels</h3><p>Show a product in another flavour or market from the photo you have.</p><div class="pair mono"><s>STRAWBERRY</s><span>APRICOT</span></div></div></li>
@@ -163,8 +165,8 @@
 
   <section class="block" id="faq">
     <div class="wrap">
-      <div class="head"><span class="eyebrow">Questions</span><h2>Questions people ask first</h2></div>
-      <div class="card faq"><details><summary>Does it change anything besides the text?</summary><p>No. After the image model has redrawn a line, your original pixels are restored everywhere outside the new lettering. The report after each edit tells you what share of the photo is identical.</p></details><details><summary>Why does an edit take 30 to 120 seconds?</summary><p>Two drawing passes, then a separate model checks the spelling and the lettering against your original. A wrong letter sends the edit back, up to three times. Dense documents sit at the slow end.</p></details><details><summary>Where do my photos go?</summary><p>A photo is sent to Google Gemini models to be read and redrawn, then comes straight back to your browser. Retype keeps no copy of it.</p></details><details><summary>Can I edit receipts and documents?</summary><p>You can, for mock-ups, translations, redactions and fixing typos in your own material. Passing off an edited receipt, bill or document as genuine is fraud, and this tool is not for that.</p></details></div>
+      <div class="head"><h2>Questions people ask first</h2></div>
+      <div class="card faq"><details><summary>Does it change anything besides the text?</summary><p>No. After the image model has redrawn a line, your original pixels are restored everywhere outside the new lettering. The report after each edit tells you what share of the photo is identical.</p></details><details><summary>Why does an edit take 30 to 120 seconds?</summary><p>Two drawing passes, then a separate model checks the spelling and the lettering against your original. A wrong letter sends the edit back, up to three times. Busy photos with many lines sit at the slow end.</p></details><details><summary>Where do my photos go?</summary><p>A photo is sent to Google Gemini models to be read and redrawn, then comes straight back to your browser. Retype keeps no copy of it.</p></details><details><summary>Can I edit receipts, IDs or other documents?</summary><p>No. Retype is for signs, labels, menus, posters and similar photos. It refuses photos of receipts, bills, invoices, bank or tax papers, certificates, tickets and identity documents.</p></details></div>
       <div class="more"><a class="btn" href="/faq">All questions and responsible use</a></div>
     </div>
   </section>
@@ -321,6 +323,7 @@ async function openDataUrl(url, w, h) {
   await readText();
 }
 
+const REFUSED = /Retype does not edit/;
 async function readText() {
   S.lines = []; renderAll();
   status('<b>Reading the text in your photo.</b> Usually 5 to 10 seconds.', { busy: true });
@@ -344,6 +347,7 @@ async function readText() {
     }
   } catch (e) {
     reading(false); renderAll();
+    if (REFUSED.test(e.message)) return status(esc(e.message), { error: true });
     return status(`The text could not be read: ${esc(e.message)}`, { error: true, retry: readText });
   }
   reading(false); renderAll();
@@ -535,17 +539,21 @@ function clusters(edits) {
   return out.map(r => ({ x: Math.floor(r.x0), y: Math.floor(r.y0), w: Math.ceil(r.x1 - r.x0), h: Math.ceil(r.y1 - r.y0), edits: r.edits }));
 }
 
-async function serverEdit(groups) {
+async function serverEdit(groups, notes = {}) {
   const orig = await loadImg(S.original);
   const full = canvas(S.W, S.H), fctx = full.getContext('2d');
   fctx.drawImage(orig, 0, 0);
+  // A small copy of the whole photo goes with each edit, so the server can tell what kind of picture the crop is from.
+  const k = Math.min(1, 768 / Math.max(S.W, S.H)), thumb = canvas(Math.round(S.W * k), Math.round(S.H * k));
+  thumb.getContext('2d').drawImage(orig, 0, 0, thumb.width, thumb.height);
+  const context = thumb.toDataURL('image/jpeg', 0.8);
   const results = await Promise.all(groups.map(async g => {
     const scale = Math.min(3, Math.max(1, 1400 / Math.max(g.w, g.h)));
     const crop = canvas(Math.round(g.w * scale), Math.round(g.h * scale)), cctx = crop.getContext('2d');
     cctx.imageSmoothingQuality = 'high';
     cctx.drawImage(orig, g.x, g.y, g.w, g.h, 0, 0, crop.width, crop.height);
     const local = g.edits.map(e => ({ old: e.old, new: e.new, box: [(e.box[0] * S.W - g.x) / g.w, (e.box[1] * S.H - g.y) / g.h, e.box[2] * S.W / g.w, e.box[3] * S.H / g.h].map(v => Math.min(1, Math.max(0, v))) }));
-    const res = await fetch(API + '/api/edit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: crop.toDataURL('image/png'), edits: local, progress: true }) });
+    const res = await fetch(API + '/api/edit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: crop.toDataURL('image/png'), context, edits: local, progress: true, notes: g.edits.filter(e => notes[e.old]).map(e => ({ text: e.new, issue: notes[e.old] })) }) });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
     // One JSON object per line: {stage} as each step starts, then {result} or {error}. A server without progress answers plain JSON.
     let j, buf = '';
@@ -568,6 +576,14 @@ async function serverEdit(groups) {
     attempts: Math.max(...js.map(j => j.attempts || 1)),
     scores: js.flatMap(j => j.scores || []),
   };
+}
+
+// The area around an edit that may take the model's pixels. Longer replacement text spills past the old box (either
+// side, depending on alignment), so the zone widens to fit.
+function zone(e) {
+  const r = region(e.box, 1.2), grow = e.box[2] * S.W * Math.max(0, e.new.length / Math.max(1, e.old.length) - 1) * 1.15;
+  r.w = Math.min(S.W, r.x + r.w + grow) - Math.max(0, r.x - grow); r.x = Math.max(0, r.x - grow);
+  return r;
 }
 
 // Fusion: take the edited image only inside the changed boxes (feathered), keep every other pixel of the original.
@@ -594,18 +610,84 @@ async function fuse(editedSrc, edits) {
     l.putImageData(patch, rx, ry);
     colour.push({ before, after: dist(want.ink, inkAndPaper(patch).ink) });
   }
-  S.colour = colour;
   // Mask = pixels the model really changed, within a generous zone around each edit (new text can be wider
   // than the old box). Unchanged background keeps the original pixels, so no tinted patch.
-  const a = ctx.getImageData(0, 0, S.W, S.H).data, b = l.getImageData(0, 0, S.W, S.H).data;
+  // Ghost clean-up: models leave faint smudges where the old letters were. Next to the old letters, wherever the
+  // model drew background, rebuild it as the original's background (text masked out, smoothed) plus only the
+  // model's finest grain.
+  for (const e of edits) {
+    const z = zone(e), [rx, ry, rw, rh] = [z.x | 0, z.y | 0, Math.max(3, z.w | 0), Math.max(3, z.h | 0)], lh = e.box[3] * S.H;
+    const o = ctx.getImageData(rx, ry, rw, rh), n = l.getImageData(rx, ry, rw, rh);
+    const q = region(e.box, 0.35), { ink, bg } = inkAndPaper(ctx.getImageData(q.x | 0, q.y | 0, Math.max(1, q.w | 0), Math.max(1, q.h | 0)));
+    const cut = dist(ink, bg) * 0.35, inked = (d, k) => dist([d[k], d[k + 1], d[k + 2]], bg) > cut;
+    const blurOf = (img, keep, r) => {
+      const c = canvas(rw, rh), cx = c.getContext('2d'), d = new ImageData(new Uint8ClampedArray(img.data), rw, rh);
+      for (let k = 0; k < d.data.length; k += 4) d.data[k + 3] = keep(img.data, k) ? 255 : 0;
+      cx.putImageData(d, 0, 0);
+      const c2 = canvas(rw, rh), x2 = c2.getContext('2d', { willReadFrequently: true });
+      x2.filter = `blur(${r}px)`; x2.drawImage(c, 0, 0); return x2.getImageData(0, 0, rw, rh).data; // un-premultiplied: a masked average
+    };
+    const bgOrig = blurOf(o, (d, k) => !inked(d, k), Math.max(3, lh * 0.3));    // the paper, old text removed
+    const bgNew = blurOf(n, (d, k) => !inked(d, k), Math.max(1.5, lh * 0.08));  // the model's paper, fine grain left out
+    const bgNewL = blurOf(n, (d, k) => !inked(d, k), Math.max(3, lh * 0.3));    // the model's paper, tone only
+    const near = blurOf(o, (d, k) => inked(d, k), Math.max(2, lh * 0.12));      // alpha > 0 near the old letters
+    // Everywhere: the paper's tone back to the original's (models shift it in a box around the edit). Near the old
+    // letters: also everything coarser than grain, which is where the ghosts are.
+    for (let k = 0; k < n.data.length; k += 4) {
+      if (inked(n.data, k) || bgOrig[k + 3] < 8 || bgNew[k + 3] < 8 || bgNewL[k + 3] < 8) continue;
+      const w = Math.min(1, near[k + 3] / 128);
+      for (let c = 0; c < 3; c++) n.data[k + c] += bgOrig[k + c] - (w * bgNew[k + c] + (1 - w) * bgNewL[k + c]);
+    }
+    l.putImageData(n, rx, ry);
+  }
+  const a = ctx.getImageData(0, 0, S.W, S.H).data, b = l.getImageData(0, 0, S.W, S.H).data; // mask taken before softening
+  // Sharpness and grain lock: image models draw crisp, clean letters (and often re-letter nearby text) even in a
+  // soft, grainy photo. Over the whole zone that gets blended, blur until the changed pixels are exactly as crisp as
+  // the original's pixels in the same places, then add back the photo's own grain.
+  const soft = [], sizes = [];
+  for (const e of edits) {
+    if (!e.new) continue;
+    const z = zone(e), [rx, ry, rw, rh] = [z.x | 0, z.y | 0, Math.max(3, z.w | 0), Math.max(3, z.h | 0)];
+    const only = new Uint8Array(rw * rh), moved = new Uint8Array(rw * rh);
+    for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
+      const k = ((ry + y) * S.W + rx + x) * 4;
+      if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > 48 && (moved[y * rw + x] = 1))
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < rh && xx >= 0 && xx < rw) only[yy * rw + xx] = 1; }
+    }
+    const orig0 = ctx.getImageData(rx, ry, rw, rh), want = crispness(orig0, only), got = crispness(l.getImageData(rx, ry, rw, rh), only);
+    let sigma = 0;
+    if (want && got > want * 1.12) {
+      const m = 12, src = canvas(rw + 2 * m, rh + 2 * m), tmp = canvas(rw + 2 * m, rh + 2 * m);
+      src.getContext('2d').drawImage(layer, rx - m, ry - m, rw + 2 * m, rh + 2 * m, 0, 0, rw + 2 * m, rh + 2 * m);
+      const t = tmp.getContext('2d', { willReadFrequently: true });
+      const blurred = s => { t.clearRect(0, 0, tmp.width, tmp.height); t.filter = `blur(${s}px)`; t.drawImage(src, 0, 0); t.filter = 'none'; return t.getImageData(m, m, rw, rh); };
+      let best = Infinity;
+      for (const s of [0.5, 0.8, 1.1, 1.5, 2, 2.6, 3.3, 4.2, 5.4, 7]) { const d = Math.abs(crispness(blurred(s), only) - want); if (d < best) { best = d; sigma = s; } }
+      l.putImageData(blurred(sigma), rx, ry);
+    }
+    const patch = l.getImageData(rx, ry, rw, rh), g0 = grain(orig0), g1 = grain(patch);
+    if (g0 > g1 + 0.6) {
+      const amp = Math.sqrt(g0 * g0 - g1 * g1) * 1.6;
+      for (let k = 0; k < patch.data.length; k += 4) {
+        const n = (Math.random() + Math.random() + Math.random() - 1.5) * 2 * amp; // ~gaussian
+        patch.data[k] += n; patch.data[k + 1] += n; patch.data[k + 2] += n;
+      }
+      l.putImageData(patch, rx, ry);
+    }
+    if (sigma || g0 > g1 + 0.6) soft.push(sigma);
+    // Letter size: same rows, original vs new, both measured with the original's ink and paper colours.
+    const { ink, bg } = inkAndPaper(ctx.getImageData(...(q => [q.x | 0, q.y | 0, Math.max(1, q.w | 0), Math.max(1, q.h | 0)])(region(e.box, 0.35))));
+    const band = [e.box[1] * S.H - ry, (e.box[1] + e.box[3]) * S.H - ry];
+    const h0 = letterHeight(orig0, ink, bg, ...band, moved), h1 = letterHeight(l.getImageData(rx, ry, rw, rh), ink, bg, ...band, moved);
+    // Crispness left after the lock, against the original's (1 = the same).
+    const sharp = want ? crispness(l.getImageData(rx, ry, rw, rh), only) / want : 1;
+    sizes.push({ old: e.old, text: e.new, ratio: h0 >= 6 && h1 ? h1 / h0 : null, sharp });
+  }
   const hard = canvas(S.W, S.H), hctx = hard.getContext('2d');
   const md = hctx.createImageData(S.W, S.H);
   let feather = 2;
   for (const e of edits) {
-    const r = region(e.box, 1.2);
-    // Longer replacement text spills past the old box (either side, depending on alignment): widen the zone to fit.
-    const grow = e.box[2] * S.W * Math.max(0, e.new.length / Math.max(1, e.old.length) - 1) * 1.15;
-    r.w = Math.min(S.W, r.x + r.w + grow) - Math.max(0, r.x - grow); r.x = Math.max(0, r.x - grow);
+    const r = zone(e);
     feather = Math.max(feather, e.box[3] * S.H * 0.06);
     for (let y = r.y | 0; y < r.y + r.h; y++) for (let x = r.x | 0; x < r.x + r.w; x++) {
       const k = (y * S.W + x) * 4;
@@ -622,10 +704,20 @@ async function fuse(editedSrc, edits) {
   const mask = canvas(S.W, S.H), m = mask.getContext('2d');
   m.filter = `blur(${feather / 2}px)`;
   m.drawImage(grow, 0, 0);
+  m.filter = 'none';
+  // Fade the zone's outer rim: when the model re-rendered the whole area (common on soft photos) the mask fills the
+  // zone, and its straight edge would show as a lighter or darker rectangle. The rim is plain background, so a wide
+  // fade there costs nothing.
+  const fade = canvas(S.W, S.H), fc = fade.getContext('2d');
+  for (const e of edits) {
+    const r = zone(e), p = e.box[3] * S.H * 0.45;
+    fc.filter = `blur(${p * 0.5}px)`; fc.fillRect(r.x + p, r.y + p, Math.max(1, r.w - 2 * p), Math.max(1, r.h - 2 * p));
+  }
+  m.globalCompositeOperation = 'destination-in'; m.drawImage(fade, 0, 0); m.globalCompositeOperation = 'source-over';
   l.globalCompositeOperation = 'destination-in';
   l.drawImage(mask, 0, 0);
   ctx.drawImage(layer, 0, 0);
-  return out.toDataURL('image/png');
+  return { image: out.toDataURL('image/png'), colour, soft, sizes };
 }
 
 // No-key fallback: fill each box with its background colour and redraw the new text in the sampled ink colour.
@@ -663,6 +755,45 @@ function inkAndPaper({ data, width, height }) {
   const bg = [med(edge, 0), med(edge, 1), med(edge, 2)];
   const far = all.map(p => [dist(p, bg), p]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(1, (all.length * 0.08) | 0)).map(f => f[1]);
   return { bg, ink: [med(far, 0), med(far, 1), med(far, 2)] };
+}
+
+// Luminance of a patch, for the measurements below.
+const luma = ({ data, width, height }) => { const L = new Float32Array(width * height); for (let i = 0; i < L.length; i++) L[i] = data[i * 4] * .3 + data[i * 4 + 1] * .59 + data[i * 4 + 2] * .11; return L; };
+// Crispness: Laplacian over gradient energy. Independent of contrast and of how much text there is; a soft
+// photo scores low, freshly drawn lettering high.
+function crispness(img, only) {
+  const L = luma(img), w = img.width; let lap = 0, grad = 0;
+  for (let y = 1; y < img.height - 1; y++) for (let i = y * w + 1, e = y * w + w - 1; i < e; i++) {
+    if (only && !only[i]) continue;
+    lap += Math.abs(4 * L[i] - L[i - 1] - L[i + 1] - L[i - w] - L[i + w]);
+    grad += Math.abs(L[i + 1] - L[i - 1]) + Math.abs(L[i + w] - L[i - w]);
+  }
+  return grad ? lap / grad : 0;
+}
+// Grain: median pixel-to-neighbours difference over flat (non-text) pixels.
+function grain(img) {
+  const L = luma(img), w = img.width, v = [];
+  for (let y = 1; y < img.height - 1; y++) for (let i = y * w + 1, e = y * w + w - 1; i < e; i++)
+    if (Math.abs(L[i + 1] - L[i - 1]) + Math.abs(L[i + w] - L[i - w]) < 10) v.push(Math.abs(4 * L[i] - L[i - 1] - L[i + 1] - L[i - w] - L[i + w]) / 4);
+  return v.length ? v.sort((a, b) => a - b)[v.length >> 1] : 0;
+}
+// Letter height: the unbroken band of rows around the line's densest row (searched inside rows y0..y1) where at
+// least a quarter of that row's ink is present. Accents, i dots and a lone descender fall outside it. Only pixels
+// the edit changed count, so chalk smudges and neighbouring lines (untouched by the edit) can't merge into it.
+function letterHeight(img, ink, bg, y0, y1, changed) {
+  const { data, width, height } = img, rows = new Float32Array(height), cut = dist(ink, bg) * 0.4;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (changed && !changed[y * width + x]) continue;
+    const k = (y * width + x) * 4, p = [data[k], data[k + 1], data[k + 2]];
+    if (dist(p, bg) > cut && dist(p, ink) < dist(p, bg)) rows[y]++;
+  }
+  let seed = Math.max(0, y0 | 0);
+  for (let y = seed; y <= Math.min(height - 1, y1); y++) if (rows[y] > rows[seed]) seed = y;
+  const min = rows[seed] * 0.25; if (rows[seed] < 3) return 0;
+  let top = seed, bot = seed;
+  while (top > 0 && rows[top - 1] >= min) top--;
+  while (bot < height - 1 && rows[bot + 1] >= min) bot++;
+  return bot - top + 1;
 }
 
 function colours({ data, width, height }) {
@@ -708,41 +839,70 @@ async function replaceText() {
   const t0 = Date.now(), items = [];
   let scores = [];
   try {
-    let direct;
+    let direct, model = null;
     if (S.model) {
       const groups = clusters(edits);
       status(`<b>Rewriting ${plural(edits.length, 'line')}.</b> Drawn, corrected against your original, then checked. Usually 30 to 120 seconds.`, { busy: true });
       stageOf.clear(); for (const g of groups) stage('draw', 1, g);
       const j = await serverEdit(groups);
-      scores = j.scores.filter(s => s.match != null);
       stageOf.clear(); stage('restore');
-      direct = j.image;
-      if (j.verified) items.push(['ok', `Spelling and lettering checked against the original${j.attempts > 1 ? `, right on attempt ${j.attempts}` : ''}.`]);
-      else if (j.verified === false) for (const p of j.problems) items.push(['warn', `Look closely at “${p.text}”: ${String(p.issue).replace(/\.$/, '')}.`]);
-      else items.push(['warn', 'The result could not be checked automatically. Compare it yourself.']);
+      direct = j.image; model = j;
     } else {
       status('<b>Repainting locally.</b> No image model is connected, so this is a simple fill and redraw.', { busy: true });
       direct = await localRepaint(edits);
       items.push(['warn', 'Offline repaint: works on flat backgrounds and plain print only.']);
     }
+    let fused = await fuse(direct, edits);
+    // Size check: letters drawn more than 15% bigger or smaller than the ones they replace get one redraw, told the
+    // measured difference. The result closer to the original size is kept.
+    const worst = f => Math.max(0, ...f.sizes.filter(s => s.ratio != null).map(s => Math.abs(s.ratio - 1)));
+    if (model && fused && worst(fused) > 0.15) {
+      const notes = Object.fromEntries(fused.sizes.filter(s => s.ratio != null && Math.abs(s.ratio - 1) > 0.15).map(s => [s.old,
+        `the new letters came out ${Math.round(Math.abs(s.ratio - 1) * 100)}% ${s.ratio > 1 ? 'taller' : 'shorter'} than the letters they replace; draw them at exactly the original letter height, even if the line then ends up shorter or longer`]));
+      status(`<b>Redrawing at the original size.</b> The new letters came out ${Math.round(worst(fused) * 100)}% off the original height.`, { busy: true });
+      try {
+        const groups = clusters(edits); stageOf.clear(); for (const g of groups) stage('draw', 1, g);
+        const j2 = await serverEdit(groups, notes), f2 = await fuse(j2.image, edits);
+        stageOf.clear(); stage('restore');
+        if (f2 && worst(f2) < worst(fused)) { fused = f2; direct = j2.image; model = j2; }
+      } catch (e) { console.warn('size redraw failed:', e.message); }
+    }
+    if (model) {
+      if (model.verified) items.push(['ok', `Spelling and lettering checked against the original${model.attempts > 1 ? `, right on attempt ${model.attempts}` : ''}.`]);
+      else if (model.verified === false) for (const p of model.problems) items.push(['warn', `Look closely at “${p.text}”: ${String(p.issue).replace(/\.$/, '')}.`]);
+      else items.push(['warn', 'The result could not be checked automatically. Compare it yourself.']);
+    }
     S.direct = direct;
-    const fused = await fuse(direct, edits);
-    S.fusion = fused || direct;
+    S.fusion = fused?.image || direct;
     if (fused) {
-      if (S.colour.length) items.push(['ok', 'Ink and background colour matched to the original.']);
+      if (fused.colour.length) items.push(['ok', 'Ink and background colour matched to the original.']);
+      if (fused.soft.length) items.push(['ok', `Sharpness and grain matched to the photo${Math.max(...fused.soft) ? ` (softened by up to ${Math.max(...fused.soft)} px)` : ''}.`]);
+      for (const s of fused.sizes) if (s.ratio != null && Math.abs(s.ratio - 1) > 0.15) items.push(['warn', `“${s.text}” is drawn ${Math.round(Math.abs(s.ratio - 1) * 100)}% ${s.ratio > 1 ? 'larger' : 'smaller'} than the original letters.`]);
+      if (fused.sizes.some(s => s.ratio != null) && worst(fused) <= 0.15) items.push(['ok', `Letter height within ${Math.max(1, Math.round(worst(fused) * 100))}% of the original.`]);
       const share = await untouchedShare();
       items.push(['ok', `${share >= 99.95 ? 'Over 99.9' : share.toFixed(1)}% of the photo is pixel-for-pixel untouched.`]);
     } else items.push(['warn', 'The model reframed the photo, so your original pixels could not be restored around the new text.']);
-    // Match score: the checking model's estimate of how original each edit looks; the weakest line sets the headline.
+    // Match score, measured on the result (the checking model's own 0-100 guess proved flat: it gave an image
+    // compared with itself 74). Each line starts at 100 and loses points for measured letter-height and sharpness
+    // differences from the original. The checker's yes/no verdicts did prove reliable: a style fault caps the line
+    // at 85, a spelling fault at 30. Ink colour is left out: the colour lock sets it. The weakest line sets the headline.
+    if (fused) scores = fused.sizes.map(m => {
+      let s = 100;
+      if (m.ratio != null) s -= Math.min(40, 200 * Math.max(0, Math.abs(m.ratio - 1) - 0.03));
+      s -= Math.min(30, 60 * Math.max(0, Math.abs(Math.log(m.sharp || 1)) - 0.1));
+      const fault = model?.problems?.filter(p => p.text === m.text) || [];
+      if (fault.length) s = Math.min(s, fault.some(p => p.wrongText) ? 30 : 85);
+      return { text: m.text, match: Math.max(0, Math.round(s)) };
+    });
     const low = scores.length ? Math.min(...scores.map(s => s.match)) : null;
     const tone = low == null ? '' : low >= 90 ? 'good' : low >= 70 ? 'fair' : 'poor';
     const meter = low == null ? '' : `<div class="match ${tone}">
-      <div class="ring" style="--p:${low}" role="img" aria-label="Match to the original: ${low} out of 100"><b class="mono">${low}</b></div>
+      <div class="ring" style="--p:${low}" role="img" aria-label="Measured match to the original: ${low} out of 100"><b class="mono">${low}</b></div>
       <div><span class="chip">${{ good: 'Looks original', fair: 'Close match', poor: 'Likely to be noticed' }[tone]}</span>
-      <p>${tone === 'good' ? 'Differences should only show when zoomed in.' : tone === 'fair' ? 'A careful look may spot the edit.' : 'Run it again, or shorten the new text.'}</p></div></div>
+      <p>${tone === 'good' ? 'Size, sharpness, colour, spelling and style match the original.' : tone === 'fair' ? 'Close to the original, with one difference noted below.' : 'A measured difference is large enough to notice. Run it again.'}</p></div></div>
       ${scores.length > 1 ? `<ul class="per">${scores.map(s => `<li><span>${esc(s.text)}</span><b class="mono">${s.match}</b></li>`).join('')}</ul>` : ''}`;
     $('report').innerHTML = `<div class="report-head"><h3>${plural(edits.length, 'line')} replaced</h3><span class="mono">${Math.round((Date.now() - t0) / 1000)} s</span></div>${meter}<ul class="checks">${items.map(([k, t]) => `<li class="${k === 'warn' ? 'warn' : ''}">${esc(t)}</li>`).join('')}</ul>
-      <div class="report-foot"><small>Match is estimated by the checking model, not measured.</small>${low != null && low < 80 ? '<button type="button" class="btn again">Run it again</button>' : ''}</div>`;
+      <div class="report-foot"><small>Letter height and sharpness are measured on the result. Spelling and font style are checked by a second model.</small>${low != null && low < 80 ? '<button type="button" class="btn again">Run it again</button>' : ''}</div>`;
     $('report').querySelector('.again')?.addEventListener('click', replaceText);
     $('report').hidden = false; $('rows').scrollTop = 0;
     const setX = x => { $('print').style.setProperty('--x', x + '%'); $('slider').value = x; };
@@ -751,14 +911,33 @@ async function replaceText() {
     setView('compare');
     if (motionOK) { const a0 = performance.now(); (function wipe(t) { const k = Math.min(1, (t - a0) / 900); setX(100 - 50 * (1 - Math.pow(1 - k, 3))); if (k < 1 && $('slider').value > 50) requestAnimationFrame(wipe); })(a0); }
   } catch (e) {
+    if (REFUSED.test(e.message)) return status(esc(e.message), { error: true });
     status(`The text could not be replaced: ${esc(e.message)}. Your edits are still in the list.`, { error: true, retry: replaceText });
   }
 }
 $('apply').onclick = replaceText;
 
+// Every download says in its PNG metadata that it was edited: a tEXt chunk right after IHDR.
+const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+const crc32 = b => { let c = ~0; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
+function markEdited(url) {
+  if (!url.startsWith('data:image/png;base64,')) return url;
+  const png = Uint8Array.from(atob(url.slice(22)), c => c.charCodeAt(0));
+  const chunk = (key, text) => {
+    const body = new TextEncoder().encode(`tEXt${key}\0${text}`), out = new Uint8Array(body.length + 8), v = new DataView(out.buffer);
+    v.setUint32(0, body.length - 4); out.set(body, 4); v.setUint32(body.length + 4, crc32(body));
+    return out;
+  };
+  const at = 8 + 8 + new DataView(png.buffer).getUint32(8) + 4; // signature, then IHDR's length, type, data and CRC
+  const parts = [png.slice(0, at), chunk('Software', 'Retype'), chunk('Description', 'Edited with Retype: text in this image was changed using AI. Not an original photo or document.'), png.slice(at)];
+  const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  parts.reduce((o, p) => (all.set(p, o), o + p.length), 0);
+  let bin = ''; for (let i = 0; i < all.length; i += 32768) bin += String.fromCharCode(...all.subarray(i, i + 32768));
+  return 'data:image/png;base64,' + btoa(bin);
+}
 $('download').onclick = () => {
   const a = document.createElement('a');
-  a.href = S.view === 'raw' ? S.direct : S.fusion; a.download = 'retyped.png'; a.click();
+  a.href = markEdited(S.view === 'raw' ? S.direct : S.fusion); a.download = 'retyped.png'; a.click();
 };
 $('continue').onclick = () => openDataUrl(S.fusion, S.W, S.H);
 
@@ -795,7 +974,7 @@ document.querySelectorAll('[data-sample]').forEach(b => b.onclick = async () => 
 });
 
 // 40 x 9 grid; the red cells are the share of the hero photo that changed, laid out as two short lines.
-{ const n = Math.max(1, Math.round(360 * (100 - 97.0) / 100)), p = $('pixels');
+{ const n = Math.max(1, Math.round(360 * (100 - 97.4) / 100)), p = $('pixels');
   for (let k = 0; k < n; k++) { const top = k < Math.ceil(n / 2), i = top ? k : k - Math.ceil(n / 2); p.insertAdjacentHTML('beforeend', `<i style="grid-area:${top ? 3 : 6} / ${24 + i}"></i>`); } }
 
 // Hero: the product window plays the bakery edit (read, retype, replace, compare) until the visitor takes the handle.

@@ -1,6 +1,6 @@
 # Retype
 
-Change the words inside a photo. Signs, labels, handwriting, receipts: every line of text becomes editable, and everything else in the picture stays as it was.
+Change the words inside a photo. Signs, labels, menus, handwriting: every line of text becomes editable, and everything else in the picture stays as it was.
 
 ## Run
 
@@ -33,7 +33,7 @@ node test.mjs
 
 Runs API edge-case checks against a running server.
 
-Do not use edited receipts, bills or documents as if they were genuine.
+Retype refuses photos of receipts, bills, invoices, bank or tax papers, certificates, tickets and identity documents. Every downloaded result says in its PNG metadata that it was edited with Retype using AI.
 
 ## Hosted
 

@@ -13,7 +13,6 @@ const IMAGE_MODELS = list('GEMINI_IMAGE_MODEL', 'gemini-nano-banana-3,gemini-3-p
 const OCR_MODELS = list('GEMINI_OCR_MODEL', 'gemini-3.8-flash,gemini-3.5-flash,gemini-2.5-flash');
 const LOCATION = process.env.GOOGLE_CLOUD_LOCATION || 'global';
 const HEDGE_MS = Number(process.env.HEDGE_MS || 30e3); // start a backup text-model call if the first is this slow
-const LOW_MATCH = 80; // a match score under this sends the edit through the correcting pass again
 const MAX_ATTEMPTS = 3; // edit attempts when the result fails verification
 const gcloud = args => { try { return execFileSync('gcloud', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
 const PROJECT = KEY ? '' : (process.env.GOOGLE_CLOUD_PROJECT || gcloud(['config', 'get-value', 'project']));
@@ -145,7 +144,7 @@ async function readJsonStream(res, stop) {
       finishReason = cand?.finishReason || finishReason;
       blockReason = event.promptFeedback?.blockReason || blockReason;
       const done = text.trimEnd();
-      const complete = done.endsWith(']') && (() => { try { JSON.parse(done); return true; } catch { return false; } })();
+      const complete = /[\]}]$/.test(done) && (() => { try { JSON.parse(done); return true; } catch { return false; } })();
       if (complete || text.length - done.length > 400) { text = done; finished = true; break; }
     }
    }
@@ -206,6 +205,29 @@ async function ocr(image) {
   return out;
 }
 
+// Retype does not edit financial, official or identity documents. A cheap text-model call decides from the whole
+// photo (the page sends a thumbnail of it with each edit, since an edit's crop alone may not show what it is).
+// ponytail: a direct API caller decides what "context" it sends; this guards the page, not a determined forger.
+const DOC_REFUSAL = 'Retype does not edit receipts, bills, invoices, bank or tax papers, certificates, tickets or identity documents.';
+async function refuseDocuments(image) {
+  const parts = await hedged(OCR_MODELS, image,
+    'Is this image a photo, scan or screenshot of a financial, official or identity document, or of part of one? ' +
+    'That covers receipts, bills, invoices, bank statements, cheques, payslips, tax forms, tickets and boarding passes, ' +
+    'certificates and diplomas, ID cards, passports, driving licences, visas, official letters and forms, contracts, ' +
+    'prescriptions and medical records. Shop signs, menus, posters, product labels, packaging, handwritten notes, ' +
+    'slides and ordinary photos are not. Answer with only JSON {"document": boolean, "kind": string}.',
+    {
+      temperature: 0,
+      responseMimeType: 'application/json',
+      responseSchema: { type: 'OBJECT', properties: { document: { type: 'BOOLEAN' }, kind: { type: 'STRING' } }, required: ['document', 'kind'] },
+    }, 60e3, HEDGE_MS);
+  const text = parts.map(p => p.text || '').join('');
+  let r = null;
+  try { r = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { console.log(`document check: unreadable answer ${text.slice(0, 200)}`); }
+  console.log(`document check: ${JSON.stringify(r)}`);
+  if (r?.document === true) throw fail(422, `This looks like ${/^[aeiou]/i.test(r.kind || '') ? 'an' : 'a'} ${String(r.kind || 'document').toLowerCase().slice(0, 60)}. ${DOC_REFUSAL}`);
+}
+
 // Words a line keeps (same word at the same place counting from the start or from the end) must not be redrawn or
 // moved: left to itself the model re-letters the whole line and the unchanged words drift by a few pixels.
 const widthHint = e => {
@@ -222,12 +244,16 @@ const spell = t => !t || !t.split(/\s+/).some(w => /[a-z]/.test(w) && /[A-Z]/.te
   : ` (letter by letter: ${[...t].filter(c => c.trim()).map(c => /[A-Z]/.test(c) ? `capital ${c}` : /[a-z]/.test(c) ? `small ${c}` : c).join(', ')})`;
 const CASE_ISSUE = /\b(case|capital|capitali[sz]ed|upper ?case|lower ?case)\b/i;
 
-function prompt(edits, problems) {
+// Pixel size of a PNG (from its header); null for other formats. Lets the prompts give letter heights in pixels.
+const pngSize = image => { const b = Buffer.from(String(image).split(',')[1]?.slice(0, 40) || '', 'base64'); return b.length >= 24 && b.readUInt32BE(0) === 0x89504e47 ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
+const heightHint = (e, size) => e.new && size ? ` The original line is about ${Math.round(e.box[3] * size[1])} px tall in this ${size[0]}x${size[1]} px image: draw the new letters at that same height.` : '';
+
+function prompt(edits, problems, size) {
   const lines = edits.map((e, i) => {
     const [x, y, w, h] = e.box.map(v => Math.round(v * 1000));
     const where = `(region: x ${x}-${x + w}, y ${y}-${y + h}, on a 0-1000 scale)`;
     return e.new
-      ? `${i + 1}. Replace the text ${JSON.stringify(e.old)} with ${JSON.stringify(e.new)}${spell(e.new)} ${where}.${widthHint(e)}`
+      ? `${i + 1}. Replace the text ${JSON.stringify(e.old)} with ${JSON.stringify(e.new)}${spell(e.new)} ${where}.${widthHint(e)}${heightHint(e, size)}`
       : `${i + 1}. Remove the text ${JSON.stringify(e.old)} ${where} and fill the gap with the surrounding background.`;
   });
   return [
@@ -244,9 +270,10 @@ function prompt(edits, problems) {
 // Second pass: show the model the original next to its own draft and have it redraw the new text to match the
 // original lettering. The first pass spells correctly but drifts in letter size, weight and spacing.
 async function refine(original, draft, edits, problems = []) {
+  const size = pngSize(original);
   const text = [
     'The first image is the original photo. The second image is the same photo after these text changes:',
-    ...edits.map((e, i) => `${i + 1}. ${JSON.stringify(e.old)} became ${e.new ? JSON.stringify(e.new) + spell(e.new) : 'nothing (removed)'}.${widthHint(e)}`),
+    ...edits.map((e, i) => `${i + 1}. ${JSON.stringify(e.old)} became ${e.new ? JSON.stringify(e.new) + spell(e.new) : 'nothing (removed)'}.${widthHint(e)}${heightHint(e, size)}`),
     'Compare the changed text in the second image with the text it replaced in the first image, then output a corrected version of the second image.',
     'In it the new text is lettered exactly like the original text was: same typeface or handwriting, letter height, stroke weight, letter spacing, colour, relief and shadow depth, texture, sharpness, baseline, rotation and perspective. Measure the letter height, letter width and the gaps between letters against the first image and make them equal; the new text must not be stretched or spaced out to fill the space the old text had.',
     'Keep the new spelling exactly as listed, character for character, with every letter in the same upper or lower case as listed, even where that capitalisation looks unusual.',
@@ -291,8 +318,6 @@ async function verify(original, edited, edits) {
     const r = row(i);
     // A case fault is a spelling fault even when the checker filed it under style: it needs a redraw, not a touch-up.
     const textOk = flag(r, 'text_ok', 'textOk', 'text') && !(e.new && CASE_ISSUE.test(String(r?.issue || ''))), styleOk = flag(r, 'style_ok', 'styleOk', 'style');
-    // A pass with a low match score still gets the correcting pass once more: "ok" at 70 is not good enough.
-    if (textOk && styleOk && scores[i].match != null && scores[i].match < LOW_MATCH) return { text: e.new || `(remove ${e.old})`, wrongText: false, issue: String(r?.issue || 'the lettering does not fully match the original; compare letter shapes, weight, spacing and texture') };
     return textOk && styleOk ? null : { text: e.new || `(remove ${e.old})`, wrongText: !textOk, issue: String(r?.issue || (textOk ? 'style differs' : 'text is wrong')) };
   }).filter(Boolean);
   console.log(`verify: ${problems.length ? problems.map(p => `${JSON.stringify(p.text)} ${p.wrongText ? 'TEXT' : 'style'}: ${p.issue}`).join(' | ') : 'ok'}  match ${scores.map(s => s.match).join(',')}`);
@@ -300,8 +325,8 @@ async function verify(original, edited, edits) {
 }
 
 // Edit, then judge the result against the original; retry (telling the model what it got wrong) and keep the best attempt.
-async function edit(image, edits, onStage = () => {}) {
-  let best = null, problems = [], scores = [];
+async function edit(image, edits, onStage = () => {}, notes = []) {
+  let best = null, problems = notes, scores = [];
   let prev = null;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     let out = prev;
@@ -310,7 +335,7 @@ async function edit(image, edits, onStage = () => {}) {
     if (!prev || problems.some(p => p.wrongText)) {
       onStage('draw', attempt);
       let parts;
-      try { parts = await generate(IMAGE_MODELS, image, prompt(edits, problems), { responseModalities: ['IMAGE'] }); }
+      try { parts = await generate(IMAGE_MODELS, image, prompt(edits, problems, pngSize(image)), { responseModalities: ['IMAGE'] }); }
       catch (e) { if (best) break; throw e; } // a later redraw that every model declines still leaves the earlier attempt
       const img = parts.find(p => p.inlineData)?.inlineData;
       if (!img) { if (attempt === MAX_ATTEMPTS && !best) throw fail(502, 'No image returned'); continue; }
@@ -372,16 +397,20 @@ http.createServer(async (req, res) => {
       try { body = JSON.parse(await readBody(req)); } catch (e) { throw e.status ? e : fail(400, 'Body must be JSON'); }
       if (!body || typeof body !== 'object') throw fail(400, 'Body must be a JSON object');
       parseImage(body.image); // validate before spending a model call
-      if (req.url === '/api/ocr') return send(200, await ocr(body.image));
+      if (req.url === '/api/ocr') return send(200, (await Promise.all([ocr(body.image), refuseDocuments(body.image)]))[0]);
+      if (body.context !== undefined) parseImage(body.context);
       const edits = (Array.isArray(body.edits) ? body.edits : [])
         .filter(e => e && validBox(e.box) && typeof e.new === 'string' && typeof e.old === 'string' && e.new !== e.old)
         .map(e => ({ old: e.old.slice(0, 500), new: e.new.slice(0, 500), box: e.box }));
       if (!edits.length) throw fail(400, 'No valid edits');
-      if (!body.progress) return send(200, await edit(body.image, edits));
+      await refuseDocuments(body.context || body.image); // before any reply, so a refusal is a plain 422
+      // Optional notes from the page's own measurements (e.g. letters drawn too tall), fed in as known problems.
+      const notes = (Array.isArray(body.notes) ? body.notes : []).slice(0, 20).map(n => ({ text: String(n?.text ?? '').slice(0, 200), wrongText: false, issue: String(n?.issue ?? '').slice(0, 300) })).filter(n => n.issue);
+      if (!body.progress) return send(200, await edit(body.image, edits, undefined, notes));
       // Progress mode: one JSON object per line, a {stage} for each step as it starts, then {result} or {error}.
       res.writeHead(200, { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no' });
       const line = o => res.write(JSON.stringify(o) + '\n');
-      try { line({ result: await edit(body.image, edits, (stage, attempt) => line({ stage, attempt })) }); }
+      try { line({ result: await edit(body.image, edits, (stage, attempt) => line({ stage, attempt }), notes) }); }
       catch (e) { line({ error: e.message }); }
       return res.end();
     }
