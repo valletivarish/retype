@@ -198,12 +198,22 @@ async function ocr(image) {
   return out;
 }
 
+// Words a line keeps (same word at the same place counting from the start or from the end) must not be redrawn or
+// moved: left to itself the model re-letters the whole line and the unchanged words drift by a few pixels.
+const widthHint = e => {
+  if (!e.new) return '';
+  const o = e.old.split(/\s+/), n = e.new.split(/\s+/), kept = new Set();
+  for (let i = 0; i < Math.min(o.length, n.length) && o[i] === n[i]; i++) kept.add(o[i]);
+  for (let i = 1; i <= Math.min(o.length, n.length) && o.at(-i) === n.at(-i); i++) kept.add(o.at(-i));
+  return kept.size ? ` Only the other words change: ${[...kept].map(w => JSON.stringify(w)).join(', ')} must stay exactly where ${kept.size > 1 ? 'they are' : 'it is'} in the original, pixel for pixel.` : '';
+};
+
 function prompt(edits, problems) {
   const lines = edits.map((e, i) => {
     const [x, y, w, h] = e.box.map(v => Math.round(v * 1000));
     const where = `(region: x ${x}-${x + w}, y ${y}-${y + h}, on a 0-1000 scale)`;
     return e.new
-      ? `${i + 1}. Replace the text ${JSON.stringify(e.old)} with ${JSON.stringify(e.new)} ${where}.`
+      ? `${i + 1}. Replace the text ${JSON.stringify(e.old)} with ${JSON.stringify(e.new)} ${where}.${widthHint(e)}`
       : `${i + 1}. Remove the text ${JSON.stringify(e.old)} ${where} and fill the gap with the surrounding background.`;
   });
   return [
@@ -211,9 +221,26 @@ function prompt(edits, problems) {
     ...lines,
     'Spell each new text exactly as given, character for character, including case, digits, accents and punctuation.',
     'Match the original lettering exactly: same font or handwriting style, stroke texture, size, weight, colour, letter spacing, alignment, rotation, perspective, lighting and background texture.',
+    'Keep the letters the same height and spacing as the text they replace. Never enlarge, shrink or stretch the new text to fill the space; a shorter text simply takes less room, placed the way the original was aligned.',
     'Change nothing else: keep every other pixel, all other text, and the image size and framing identical.',
     ...(problems?.length ? [`A previous attempt was rejected for these problems, so fix them: ${problems.map(p => `${JSON.stringify(p.text)}: ${p.issue}`).join('; ')}.`] : []),
   ].join('\n');
+}
+
+// Second pass: show the model the original next to its own draft and have it redraw the new text to match the
+// original lettering. The first pass spells correctly but drifts in letter size, weight and spacing.
+async function refine(original, draft, edits) {
+  const text = [
+    'The first image is the original photo. The second image is the same photo after these text changes:',
+    ...edits.map((e, i) => `${i + 1}. ${JSON.stringify(e.old)} became ${e.new ? JSON.stringify(e.new) : 'nothing (removed)'}.${widthHint(e)}`),
+    'Compare the changed text in the second image with the text it replaced in the first image, then output a corrected version of the second image.',
+    'In it the new text is lettered exactly like the original text was: same typeface or handwriting, letter height, stroke weight, letter spacing, colour, relief and shadow depth, texture, sharpness, baseline, rotation and perspective. Measure the letter height, letter width and the gaps between letters against the first image and make them equal; the new text must not be stretched or spaced out to fill the space the old text had.',
+    'Keep the new spelling exactly as listed, character for character.',
+    'Everything outside the changed text must be identical to the first image, with the same size and framing.',
+  ].join('\n');
+  const img = (await generate(IMAGE_MODELS, [original, draft], text, { responseModalities: ['IMAGE'] })).find(p => p.inlineData)?.inlineData;
+  if (!img) throw fail(502, 'No image returned');
+  return `data:${img.mimeType || 'image/png'};base64,${img.data}`;
 }
 
 // Judge the result against the original: is each new text spelled exactly, and does its lettering match what it replaced?
@@ -222,7 +249,7 @@ async function verify(original, edited, edits) {
     'The first image is the original and the second is an edited copy in which some text was changed. For each edit below, ' +
     'look at that region in both images and report:\n' +
     '- text_ok: the edited image shows the new text spelled exactly as given, character for character (for a removal: the old text is gone and the gap is cleanly filled).\n' +
-    '- style_ok: the new lettering matches the text it replaced in the original: same font or handwriting, weight, size, slant, colour, sharpness/blur and print texture. Fail it only for a difference a careful viewer comparing both images would notice.\n' +
+    '- style_ok: the new lettering matches the text it replaced in the original: same font or handwriting, weight, letter height, letter spacing, slant, colour, relief, sharpness/blur and print texture. Fail it only for a difference a careful viewer comparing both images would notice.\n' +
     '- issue: a short description of what is wrong, or an empty string.\n' +
     'Answer with only a JSON array of objects {"index": int, "text_ok": bool, "style_ok": bool, "issue": string}, one per edit.\n' +
     edits.map((e, i) => `Edit ${i}: ${JSON.stringify(e.old)} → ${e.new ? JSON.stringify(e.new) : '(removed)'} at box [x,y,w,h] ${JSON.stringify(e.box.map(v => Math.round(v * 1000)))} on a 0-1000 scale.`).join('\n'),
@@ -257,7 +284,9 @@ async function edit(image, edits) {
     const parts = await generate(IMAGE_MODELS, image, prompt(edits, problems), { responseModalities: ['IMAGE'] });
     const img = parts.find(p => p.inlineData)?.inlineData;
     if (!img) { if (attempt === MAX_ATTEMPTS && !best) throw fail(502, 'No image returned'); continue; }
-    const out = `data:${img.mimeType || 'image/png'};base64,${img.data}`;
+    let out = `data:${img.mimeType || 'image/png'};base64,${img.data}`;
+    // ponytail: the refined image replaces the draft unchecked against it; verify both and keep the better if refine ever regresses.
+    try { out = await refine(image, out, edits); } catch (e) { console.log(`refine skipped: ${e.message}`); }
     try { problems = await verify(image, out, edits); }
     catch { return best || { image: out, verified: null, problems: [], attempts: attempt }; } // can't verify → hand back unverified
     if (!best || problems.length < best.problems.length) best = { image: out, verified: !problems.length, problems, attempts: attempt };
