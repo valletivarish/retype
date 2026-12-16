@@ -205,29 +205,6 @@ async function ocr(image) {
   return out;
 }
 
-// Retype does not edit financial, official or identity documents. A cheap text-model call decides from the whole
-// photo (the page sends a thumbnail of it with each edit, since an edit's crop alone may not show what it is).
-// ponytail: a direct API caller decides what "context" it sends; this guards the page, not a determined forger.
-const DOC_REFUSAL = 'Retype does not edit receipts, bills, invoices, bank or tax papers, certificates, tickets or identity documents.';
-async function refuseDocuments(image) {
-  const parts = await hedged(OCR_MODELS, image,
-    'Is this image a photo, scan or screenshot of a financial, official or identity document, or of part of one? ' +
-    'That covers receipts, bills, invoices, bank statements, cheques, payslips, tax forms, tickets and boarding passes, ' +
-    'certificates and diplomas, ID cards, passports, driving licences, visas, official letters and forms, contracts, ' +
-    'prescriptions and medical records. Shop signs, menus, posters, product labels, packaging, handwritten notes, ' +
-    'slides and ordinary photos are not. Answer with only JSON {"document": boolean, "kind": string}.',
-    {
-      temperature: 0,
-      responseMimeType: 'application/json',
-      responseSchema: { type: 'OBJECT', properties: { document: { type: 'BOOLEAN' }, kind: { type: 'STRING' } }, required: ['document', 'kind'] },
-    }, 60e3, HEDGE_MS);
-  const text = parts.map(p => p.text || '').join('');
-  let r = null;
-  try { r = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { console.log(`document check: unreadable answer ${text.slice(0, 200)}`); }
-  console.log(`document check: ${JSON.stringify(r)}`);
-  if (r?.document === true) throw fail(422, `This looks like ${/^[aeiou]/i.test(r.kind || '') ? 'an' : 'a'} ${String(r.kind || 'document').toLowerCase().slice(0, 60)}. ${DOC_REFUSAL}`);
-}
-
 // Words a line keeps (same word at the same place counting from the start or from the end) must not be redrawn or
 // moved: left to itself the model re-letters the whole line and the unchanged words drift by a few pixels.
 const widthHint = e => {
@@ -397,13 +374,11 @@ http.createServer(async (req, res) => {
       try { body = JSON.parse(await readBody(req)); } catch (e) { throw e.status ? e : fail(400, 'Body must be JSON'); }
       if (!body || typeof body !== 'object') throw fail(400, 'Body must be a JSON object');
       parseImage(body.image); // validate before spending a model call
-      if (req.url === '/api/ocr') return send(200, (await Promise.all([ocr(body.image), refuseDocuments(body.image)]))[0]);
-      if (body.context !== undefined) parseImage(body.context);
+      if (req.url === '/api/ocr') return send(200, await ocr(body.image));
       const edits = (Array.isArray(body.edits) ? body.edits : [])
         .filter(e => e && validBox(e.box) && typeof e.new === 'string' && typeof e.old === 'string' && e.new !== e.old)
         .map(e => ({ old: e.old.slice(0, 500), new: e.new.slice(0, 500), box: e.box }));
       if (!edits.length) throw fail(400, 'No valid edits');
-      await refuseDocuments(body.context || body.image); // before any reply, so a refusal is a plain 422
       // Optional notes from the page's own measurements (e.g. letters drawn too tall), fed in as known problems.
       const notes = (Array.isArray(body.notes) ? body.notes : []).slice(0, 20).map(n => ({ text: String(n?.text ?? '').slice(0, 200), wrongText: false, issue: String(n?.issue ?? '').slice(0, 300) })).filter(n => n.issue);
       if (!body.progress) return send(200, await edit(body.image, edits, undefined, notes));

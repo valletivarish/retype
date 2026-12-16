@@ -33,7 +33,7 @@ node test.mjs
 
 Runs API edge-case checks against a running server.
 
-Retype refuses photos of receipts, bills, invoices, bank or tax papers, certificates, tickets and identity documents. Every downloaded result says in its PNG metadata that it was edited with Retype using AI.
+Every downloaded result says in its PNG metadata that it was edited with Retype using AI.
 
 ## Hosted
 

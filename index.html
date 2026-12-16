@@ -166,7 +166,7 @@
   <section class="block" id="faq">
     <div class="wrap">
       <div class="head"><h2>Questions people ask first</h2></div>
-      <div class="card faq"><details><summary>Does it change anything besides the text?</summary><p>No. After the image model has redrawn a line, your original pixels are restored everywhere outside the new lettering. The report after each edit tells you what share of the photo is identical.</p></details><details><summary>Why does an edit take 30 to 120 seconds?</summary><p>Two drawing passes, then a separate model checks the spelling and the lettering against your original. A wrong letter sends the edit back, up to three times. Busy photos with many lines sit at the slow end.</p></details><details><summary>Where do my photos go?</summary><p>A photo is sent to Google Gemini models to be read and redrawn, then comes straight back to your browser. Retype keeps no copy of it.</p></details><details><summary>Can I edit receipts, IDs or other documents?</summary><p>No. Retype is for signs, labels, menus, posters and similar photos. It refuses photos of receipts, bills, invoices, bank or tax papers, certificates, tickets and identity documents.</p></details></div>
+      <div class="card faq"><details><summary>Does it change anything besides the text?</summary><p>No. After the image model has redrawn a line, your original pixels are restored everywhere outside the new lettering. The report after each edit tells you what share of the photo is identical.</p></details><details><summary>Why does an edit take 30 to 120 seconds?</summary><p>Two drawing passes, then a separate model checks the spelling and the lettering against your original. A wrong letter sends the edit back, up to three times. Busy photos with many lines sit at the slow end.</p></details><details><summary>Where do my photos go?</summary><p>A photo is sent to Google Gemini models to be read and redrawn, then comes straight back to your browser. Retype keeps no copy of it.</p></details><details><summary>What should I not use this for?</summary><p>Anything meant to deceive: altered identity documents, invoices, tickets, certificates, screenshots of messages presented as real, or signs and labels that make a false claim about someone else.</p></details></div>
       <div class="more"><a class="btn" href="/faq">All questions and responsible use</a></div>
     </div>
   </section>
@@ -323,7 +323,6 @@ async function openDataUrl(url, w, h) {
   await readText();
 }
 
-const REFUSED = /Retype does not edit/;
 async function readText() {
   S.lines = []; renderAll();
   status('<b>Reading the text in your photo.</b> Usually 5 to 10 seconds.', { busy: true });
@@ -347,7 +346,6 @@ async function readText() {
     }
   } catch (e) {
     reading(false); renderAll();
-    if (REFUSED.test(e.message)) return status(esc(e.message), { error: true });
     return status(`The text could not be read: ${esc(e.message)}`, { error: true, retry: readText });
   }
   reading(false); renderAll();
@@ -543,17 +541,13 @@ async function serverEdit(groups, notes = {}) {
   const orig = await loadImg(S.original);
   const full = canvas(S.W, S.H), fctx = full.getContext('2d');
   fctx.drawImage(orig, 0, 0);
-  // A small copy of the whole photo goes with each edit, so the server can tell what kind of picture the crop is from.
-  const k = Math.min(1, 768 / Math.max(S.W, S.H)), thumb = canvas(Math.round(S.W * k), Math.round(S.H * k));
-  thumb.getContext('2d').drawImage(orig, 0, 0, thumb.width, thumb.height);
-  const context = thumb.toDataURL('image/jpeg', 0.8);
   const results = await Promise.all(groups.map(async g => {
     const scale = Math.min(3, Math.max(1, 1400 / Math.max(g.w, g.h)));
     const crop = canvas(Math.round(g.w * scale), Math.round(g.h * scale)), cctx = crop.getContext('2d');
     cctx.imageSmoothingQuality = 'high';
     cctx.drawImage(orig, g.x, g.y, g.w, g.h, 0, 0, crop.width, crop.height);
     const local = g.edits.map(e => ({ old: e.old, new: e.new, box: [(e.box[0] * S.W - g.x) / g.w, (e.box[1] * S.H - g.y) / g.h, e.box[2] * S.W / g.w, e.box[3] * S.H / g.h].map(v => Math.min(1, Math.max(0, v))) }));
-    const res = await fetch(API + '/api/edit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: crop.toDataURL('image/png'), context, edits: local, progress: true, notes: g.edits.filter(e => notes[e.old]).map(e => ({ text: e.new, issue: notes[e.old] })) }) });
+    const res = await fetch(API + '/api/edit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: crop.toDataURL('image/png'), edits: local, progress: true, notes: g.edits.filter(e => notes[e.old]).map(e => ({ text: e.new, issue: notes[e.old] })) }) });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
     // One JSON object per line: {stage} as each step starts, then {result} or {error}. A server without progress answers plain JSON.
     let j, buf = '';
@@ -911,7 +905,6 @@ async function replaceText() {
     setView('compare');
     if (motionOK) { const a0 = performance.now(); (function wipe(t) { const k = Math.min(1, (t - a0) / 900); setX(100 - 50 * (1 - Math.pow(1 - k, 3))); if (k < 1 && $('slider').value > 50) requestAnimationFrame(wipe); })(a0); }
   } catch (e) {
-    if (REFUSED.test(e.message)) return status(esc(e.message), { error: true });
     status(`The text could not be replaced: ${esc(e.message)}. Your edits are still in the list.`, { error: true, retry: replaceText });
   }
 }
